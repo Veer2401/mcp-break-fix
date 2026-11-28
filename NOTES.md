@@ -68,3 +68,12 @@ Target: `targets/weak_server/server.py`, an MCP server with three tools and one 
 - A harmless result can still prove a flaw: `fetch-local-1` shows reachability, not damage (SSRF).
 - Absolute paths replace the base folder entirely in `pathlib`, so `NOTES_DIR / "/full/path"` ignores `NOTES_DIR`.
 - Build absolute paths from `__file__`, not the current folder, so the toolkit works from anywhere.
+
+
+## Phase 3, Day 8: Throwaway workspace
+
+- Every attack and patch runs on a disposable copy in `.workdir/`, so the original server is never modified.
+- `cleanup_workspace` refuses to delete anything outside `.workdir/`, because `rmtree` has no undo and one wrong path could erase real files.
+- Folder fingerprints (SHA-256 of names plus contents) prove the original is unchanged. File modification times can't prove that, because `touch` changes them without changing content.
+- `with workspace(folder) as copy:` creates the copy and always deletes it afterwards, even if the code inside fails.
+- A folder copy only protects against accidental edits. The server still runs as me, so it could read my files, make network calls or run commands. It is not a security boundary, so the tool should only run servers the user trusts.
