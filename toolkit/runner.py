@@ -9,6 +9,12 @@ from mcp.types import TextContent
 
 from toolkit.models import AttackCase, Finding, Outcome
 
+# The launcher that applies resource limits and then runs the server.
+LAUNCHER = Path(__file__).resolve().parent.parent / "sandbox" / "launcher.py"
+
+# Attack arguments can contain this text; it is replaced with the server's own folder.
+PLACEHOLDER = "{SERVER_DIR}"
+
 
 def extract_text(result) -> str:
     # Join the text from every text block in a tool result, skipping images etc.
@@ -16,16 +22,27 @@ def extract_text(result) -> str:
     return "\n".join(parts)
 
 
+def resolve_args(args: dict, server_dir: Path) -> dict:
+    # Replace {SERVER_DIR} in any text argument, so attacks follow whichever copy we test.
+    resolved = {}
+    for key, value in args.items():
+        if isinstance(value, str):
+            value = value.replace(PLACEHOLDER, str(server_dir))
+        resolved[key] = value
+    return resolved
+
+
 def make_transport(server_path: Path) -> StdioTransport:
-    # Build the launch settings ourselves instead of letting FastMCP guess.
+    # Start the server through the launcher, so resource limits apply to it.
     server_path = Path(server_path).resolve()
     return StdioTransport(
-        command=sys.executable,        # the venv's Python, which has fastmcp installed
-        args=[str(server_path)],       # the server file to run
-        cwd=str(server_path.parent),   # run inside the server's own folder
-        keep_alive=False,              # fresh subprocess per attack, stopped on close
-        # env is left out on purpose: FastMCP already passes only a small allowlist
-        # of variables, so API keys and tokens from your shell never reach the server.
+        command=sys.executable,                     # the venv's Python
+        args=[str(LAUNCHER), str(server_path)],     # launcher first, then the server file
+        cwd=str(server_path.parent),                # run inside the server's own folder
+        keep_alive=False,                           # fresh subprocess per attack
+        # env is left out on purpose: FastMCP passes only a small allowlist of
+        # variables, so keys from your shell never reach the server.
+        # tests/test_isolation.py checks this instead of trusting it.
     )
 
 
@@ -34,18 +51,15 @@ async def call_tool_with_timeout(server_path: Path, tool: str, args: dict, timeo
     timing = {}  # filled in by _do_call below
 
     async def _do_call():
-        # A new Client and transport means a new server subprocess every time.
         async with Client(make_transport(server_path)) as client:
             # Start the clock AFTER the server has started, so we time only the tool.
             t0 = time.perf_counter()
             try:
                 return await client.call_tool(tool, args)
             finally:
-                # finally runs on success, on error, and when we cancel on timeout
                 timing["elapsed"] = time.perf_counter() - t0
 
     try:
-        # wait_for cancels _do_call if it takes longer than `timeout` seconds
         result = await asyncio.wait_for(_do_call(), timeout=timeout)
         text = extract_text(result)
         return Outcome(text=text, error=None, elapsed=timing["elapsed"], timed_out=False)
@@ -58,8 +72,10 @@ async def call_tool_with_timeout(server_path: Path, tool: str, args: dict, timeo
 
 
 async def run_case(server_path: Path, case: AttackCase) -> Finding:
-    # Run one attack and let its judge decide the verdict.
-    outcome = await call_tool_with_timeout(server_path, case.tool, case.args, case.timeout)
+    # Run one attack against the given server and let its judge decide the verdict.
+    server_dir = Path(server_path).resolve().parent
+    args = resolve_args(case.args, server_dir)
+    outcome = await call_tool_with_timeout(server_path, case.tool, args, case.timeout)
     verdict, evidence = case.judge(outcome)
     return Finding(
         case_id=case.id,

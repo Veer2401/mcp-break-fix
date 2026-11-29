@@ -77,3 +77,12 @@ Target: `targets/weak_server/server.py`, an MCP server with three tools and one 
 - Folder fingerprints (SHA-256 of names plus contents) prove the original is unchanged. File modification times can't prove that, because `touch` changes them without changing content.
 - `with workspace(folder) as copy:` creates the copy and always deletes it afterwards, even if the code inside fails.
 - A folder copy only protects against accidental edits. The server still runs as me, so it could read my files, make network calls or run commands. It is not a security boundary, so the tool should only run servers the user trusts.
+
+
+
+## Phase 3, Day 9: Safety limits
+
+- The runner's timeout only stops us waiting. An OS CPU limit (set in `sandbox/launcher.py`) stops the server itself, and the server can't ignore it. Two layers cover each other's gaps.
+- A CPU limit counts computing time only, so it does not stop a hang (waiting uses no CPU). Only the tester-side timeout does. Memory isn't limited yet.
+- Attack arguments use `{SERVER_DIR}`, so attacks follow whichever copy of the server is being tested instead of the original.
+- A planted fake `CANARY_API_KEY` proves my shell's variables don't reach the server. Safety features get tested, not assumed.

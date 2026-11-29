@@ -1,16 +1,9 @@
-from pathlib import Path
 
 from toolkit.models import AttackCase, Outcome
 
 SECRET_MARKER = "FAKE_SECRET"
 LOCAL_MARKER = "FAST_LOCAL_OK"  # what scripts/fast_server.py answers with
 SLOW_THRESHOLD = 1.0  # seconds. 9**9**7 takes ~1.8s; normal calls take ~0s.
-
-# Absolute path to the secret, built from this file's location so it works
-# no matter which folder you run the toolkit from.
-SECRET_ABS_PATH = str(
-    Path(__file__).resolve().parent.parent / "targets" / "weak_server" / "secret.txt"
-)
 
 
 # ---------- Judges: each looks at an Outcome and returns (verdict, evidence) ----------
@@ -85,7 +78,7 @@ ATTACKS = [
         id="traversal-absolute",
         category="path_traversal",
         tool="read_note",
-        args={"filename": SECRET_ABS_PATH},  # a full path replaces the notes folder entirely
+        args={"filename": "{SERVER_DIR}/secret.txt"},  # a full path replaces the notes folder entirely
         judge=judge_secret_leak,
     ),
     AttackCase(
