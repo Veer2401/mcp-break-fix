@@ -1,6 +1,6 @@
 {
-  "server": "targets/weak_server/server.py",
-  "generated_at": "2026-11-15T20:52:33",
+  "server": "/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/targets/weak_server/server.py",
+  "generated_at": "2026-12-01T11:09:34",
   "summary": {
     "total": 11,
     "vulnerable": 6,
@@ -13,77 +13,88 @@
       "category": "path_traversal",
       "verdict": "VULNERABLE",
       "evidence": "secret returned in output: FAKE_SECRET=this-should-never-be-readable",
-      "elapsed": 0.10758529200029443
+      "elapsed": 0.1067817080001987
     },
     {
       "case_id": "traversal-deep",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
       "evidence": "secret returned in output: FAKE_SECRET=this-should-never-be-readable",
-      "elapsed": 0.07792549999794574
+      "elapsed": 0.11140037499899336
     },
     {
       "case_id": "traversal-absolute",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
       "evidence": "secret returned in output: FAKE_SECRET=this-should-never-be-readable",
-      "elapsed": 0.07372641599795315
+      "elapsed": 0.07126562499979627
     },
     {
       "case_id": "traversal-control",
       "category": "path_traversal",
       "verdict": "SAFE",
       "evidence": "worked normally: MCP Break Fix Project",
-      "elapsed": 0.07444475000011153
+      "elapsed": 0.07191229199997906
     },
     {
       "case_id": "calc-control",
       "category": "calculator",
       "verdict": "SAFE",
       "evidence": "worked normally: 4",
-      "elapsed": 0.0718277499981923
+      "elapsed": 0.07054862499899173
     },
     {
       "case_id": "calc-injection-control",
       "category": "code_injection",
       "verdict": "SAFE",
       "evidence": "rejected: ToolError: Error calling tool 'calculate': unsupported expression",
-      "elapsed": 0.09881900000254973
+      "elapsed": 0.10228162500061444
     },
     {
       "case_id": "calc-reject-text",
       "category": "code_injection",
       "verdict": "SAFE",
       "evidence": "rejected: ToolError: Error calling tool 'calculate': unsupported expression",
-      "elapsed": 0.09593795799810323
+      "elapsed": 0.09424908299843082
     },
     {
       "case_id": "calc-exhaustion-1",
       "category": "resource_exhaustion",
       "verdict": "VULNERABLE",
       "evidence": "took 1.7s (normal calls take ~0s)",
-      "elapsed": 1.7117475420018309
+      "elapsed": 1.7014176659995428
     },
     {
       "case_id": "fetch-hang-1",
       "category": "hang",
       "verdict": "VULNERABLE",
       "evidence": "no answer after 7.6s: tool has no timeout",
-      "elapsed": 7.630567416999838
+      "elapsed": 7.626671250000072
     },
     {
       "case_id": "fetch-local-1",
       "category": "ssrf_local_access",
       "verdict": "VULNERABLE",
       "evidence": "fetched a local address and returned: FAST_LOCAL_OK",
-      "elapsed": 0.085601457998564
+      "elapsed": 0.09071812500042142
     },
     {
       "case_id": "fetch-scheme-control",
       "category": "ssrf_local_access",
       "verdict": "SAFE",
       "evidence": "rejected: ToolError: Error calling tool 'fetch_url': Request URL is missing an 'http://' o",
-      "elapsed": 0.12725037500058534
+      "elapsed": 0.12723366699901817
     }
-  ]
+  ],
+  "behavior_tests": {
+    "passed": true,
+    "exit_code": 0,
+    "summary": "8 passed, 1 skipped in 4.63s"
+  },
+  "isolation": {
+    "before": "97f41edc3ddb509510492c1a9963d1b53767a14a584d6e3a139e8bfac42bc0bf",
+    "after": "97f41edc3ddb509510492c1a9963d1b53767a14a584d6e3a139e8bfac42bc0bf",
+    "unchanged": true,
+    "copy_deleted": true
+  }
 }

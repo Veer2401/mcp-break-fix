@@ -86,3 +86,39 @@ Target: `targets/weak_server/server.py`, an MCP server with three tools and one 
 - A CPU limit counts computing time only, so it does not stop a hang (waiting uses no CPU). Only the tester-side timeout does. Memory isn't limited yet.
 - Attack arguments use `{SERVER_DIR}`, so attacks follow whichever copy of the server is being tested instead of the original.
 - A planted fake `CANARY_API_KEY` proves my shell's variables don't reach the server. Safety features get tested, not assumed.
+
+
+
+## Phase 3, Day 10: One-command sandboxed run
+
+### What changed
+- `scripts/run_sandboxed.py` now does everything in one command: copy the server, start the helper servers, run all attacks on the copy, run the behavior tests on the copy, write the report, delete the copy, and check the original's fingerprint.
+- `sandbox/helpers.py` starts and stops the slow and fast helper servers automatically, and only stops the ones it started itself.
+- `toolkit/campaign.py` holds the "run every attack" loop as one function, so the Phase 4 agent can call it as a tool.
+- The report now has two extra lines: behavior tests PASS or FAIL, and whether the original server is unchanged.
+- `tests/test_workspace.py` tests the workspace itself: the copy matches the original, the copy is deleted even after an error, and cleanup refuses to delete outside `.workdir/`.
+
+### How it works
+- Everything risky happens inside `with workspace(...)`, so the copy is always deleted at the end.
+- The original's fingerprint is taken before the run and checked again after the copy is gone. If it differs, the script prints an error and exits with failure.
+- The report names the original server's path, not the temporary copy, because the copy is random and short-lived.
+- The helper servers are started only if their ports are free, and stopped only if the script started them.
+- A time budget (180s) stops new attacks from starting if a run takes too long. Skipped cases are marked INCONCLUSIVE.
+
+### What Phase 5 will compare
+- Attack verdicts: the patched flaw should flip from VULNERABLE to SAFE.
+- Controls: must stay SAFE.
+- Behavior tests: must still PASS.
+- Original unchanged: shows the patch only touched the copy until a human approved it.
+
+### Lessons
+- Check the safety guarantee after the cleanup, not before, because cleanup is part of what can go wrong.
+- A test tool should prove its own safety (fingerprints, canaries, copy-deleted checks), not assume it.
+- Put reusable logic in functions (`run_all_attacks`, `workspace`) so scripts stay short and an agent can call them later.
+
+## Phase 3 summary
+- Built a disposable copy of the server that is always deleted afterwards.
+- Added OS resource limits and a clean environment for the server process, and tested both.
+- Added behavior tests that catch fixes that break normal use.
+- Proved the original is untouched with a content fingerprint.
+- Limit: a folder copy is a safeguard against accidents, not a security boundary. Only run servers you trust.

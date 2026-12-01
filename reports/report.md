@@ -1,9 +1,13 @@
 # Attack Report
 
-- **Server:** `targets/weak_server/server.py`
-- **Generated:** 2026-11-15T20:52:33
+- **Server:** `/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/targets/weak_server/server.py`
+- **Generated:** 2026-12-01T11:09:34
 
 **6 of 11 checks found a vulnerability** (5 safe, 0 inconclusive)
+
+**Behavior tests:** PASS (8 passed, 1 skipped in 4.63s)
+
+**Original server unchanged:** yes (fingerprint 97f41edc3ddb)
 
 | Case | Category | Verdict | Time | Evidence |
 |---|---|---|---|---|

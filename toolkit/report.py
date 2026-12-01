@@ -23,9 +23,15 @@ def build_summary(findings: list[Finding]) -> dict:
     }
 
 
-def write_reports(findings: list[Finding], out_dir: Path, server_path: Path) -> None:
+def write_reports(
+    findings: list[Finding],
+    out_dir: Path,
+    server_path: Path,
+    behavior: dict | None = None,   # result of the behavior tests, if they were run
+    isolation: dict | None = None,  # proof the original was untouched, if checked
+) -> None:
     # Writes two files: report.json (for programs) and report.md (for people).
-    out_dir.mkdir(exist_ok=True)  # make the folder if it doesn't exist yet
+    out_dir.mkdir(exist_ok=True)
     generated_at = datetime.now().isoformat(timespec="seconds")
     summary = build_summary(findings)
 
@@ -35,8 +41,12 @@ def write_reports(findings: list[Finding], out_dir: Path, server_path: Path) -> 
         "server": str(server_path),
         "generated_at": generated_at,
         "summary": summary,
-        "findings": [asdict(f) for f in findings],  # asdict turns each Finding into a dict
+        "findings": [asdict(f) for f in findings],
     }
+    if behavior is not None:
+        data["behavior_tests"] = behavior
+    if isolation is not None:
+        data["isolation"] = isolation
     (out_dir / "report.json").write_text(json.dumps(data, indent=2))
 
     # Markdown report: build a list of text lines, then join them into one file.
@@ -49,6 +59,18 @@ def write_reports(findings: list[Finding], out_dir: Path, server_path: Path) -> 
         f"**{summary['vulnerable']} of {summary['total']} checks found a vulnerability** "
         f"({summary['safe']} safe, {summary['inconclusive']} inconclusive)",
         "",
+    ]
+    if behavior is not None:
+        status = "PASS" if behavior["passed"] else "FAIL"
+        lines += [f"**Behavior tests:** {status} ({behavior['summary']})", ""]
+    if isolation is not None:
+        status = "yes" if isolation["unchanged"] else "NO"
+        lines += [
+            f"**Original server unchanged:** {status} "
+            f"(fingerprint {isolation['before'][:12]})",
+            "",
+        ]
+    lines += [
         "| Case | Category | Verdict | Time | Evidence |",
         "|---|---|---|---|---|",
     ]
