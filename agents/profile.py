@@ -40,7 +40,7 @@ async def inspect_server(server_path: Path) -> ServerProfile:
     for t in raw_tools:
         # getattr reads the attribute by name, so the type checker has nothing to
         # complain about, and it also accepts the snake_case spelling.
-        schema = getattr(t, "inputSchema", None) or getattr(t, "input_schema", None) or {}
+        schema = getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {}
         properties = schema.get("properties", {})
         required = set(schema.get("required", []))
         params = [

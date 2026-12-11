@@ -9,28 +9,6 @@ from agents.profile import ServerProfile
 
 KINDS = list(get_args(AttackKind))  # the allowed attack types, from plan.py
 
-# The shape the model's answer must have. The kinds come from plan.py, so the
-# schema and the validator can't drift apart.
-PLAN_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "attacks": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "kind": {"type": "string", "enum": KINDS},
-                    "tool": {"type": "string"},
-                    "argument": {"type": "string"},
-                    "rationale": {"type": "string"},
-                },
-                "required": ["kind", "tool", "argument", "rationale"],
-            },
-        }
-    },
-    "required": ["attacks"],
-}
-
 SYSTEM_PROMPT = (
     "You are a test planner for MCP servers. You decide which security tests to run. "
     "You never write attacks and never judge results: fixed code does both.\n\n"
@@ -43,8 +21,10 @@ SYSTEM_PROMPT = (
     "- resource_exhaustion: the argument can trigger heavy computation or huge output\n"
     "- hang: the argument leads to a network or blocking call that may have no timeout\n"
     "- local_access: the argument is a URL or address the server will connect to\n\n"
-    "Rules: use only tools and arguments that exist; only text (string) arguments; "
-    "include an attack only when the tool's code or description suggests it applies; "
+    "Rules: the tool field is the name of a tool from the list. The argument field is "
+    "the NAME of one of that tool's arguments (for example filename), never a value or "
+    "an attack input: fixed code chooses the inputs. Use only text (string) arguments. "
+    "Include an attack only when the tool's code or description suggests it applies, and "
     "give a short rationale that points at what you saw. "
     "Your whole answer is the plan."
 )
@@ -59,6 +39,46 @@ class PlanResult:
     accepted: list[PlannedAttack]
     rejected: list[Rejection]
     attempts: int  # how many model calls it took
+
+
+def make_plan_schema(profile: ServerProfile) -> dict:
+    # Build the answer format from THIS server's real tools and argument names.
+    # The model can only pick from these lists, so it can't invent a tool or put
+    # an attack payload where an argument name belongs.
+    tool_names = [t.name for t in profile.tools]
+    argument_names = sorted(
+        {p.name for t in profile.tools for p in t.params if p.type == "string"}
+    )
+    return {
+        "type": "object",
+        "properties": {
+            "attacks": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "kind": {"type": "string", "enum": KINDS},
+                        "tool": {
+                            "type": "string",
+                            "enum": tool_names,
+                            "description": "Name of the tool to test.",
+                        },
+                        "argument": {
+                            "type": "string",
+                            "enum": argument_names,
+                            "description": "NAME of one of that tool's text arguments. Never a value.",
+                        },
+                        "rationale": {
+                            "type": "string",
+                            "description": "Short reason, pointing at what you saw in the code.",
+                        },
+                    },
+                    "required": ["kind", "tool", "argument", "rationale"],
+                },
+            }
+        },
+        "required": ["attacks"],
+    }
 
 
 def _clean(text: str) -> str:
@@ -83,6 +103,12 @@ def build_user_prompt(profile: ServerProfile) -> str:
 
 
 def plan_attacks(llm: LLM, profile: ServerProfile, max_attempts: int = 2) -> PlanResult:
+    # A server with no text arguments has nothing these attacks can target, and an
+    # empty list isn't a valid schema choice, so stop here without calling the model.
+    if not any(p.type == "string" for t in profile.tools for p in t.params):
+        return PlanResult(accepted=[], rejected=[], attempts=0)
+
+    schema = make_plan_schema(profile)
     user = build_user_prompt(profile)
     last_error = ""
 
@@ -96,7 +122,7 @@ def plan_attacks(llm: LLM, profile: ServerProfile, max_attempts: int = 2) -> Pla
             user=prompt,
             tool_name="submit_plan",
             tool_description="Submit the list of attacks to run against the server.",
-            schema=PLAN_SCHEMA,
+            schema=schema,
         )
 
         try:
