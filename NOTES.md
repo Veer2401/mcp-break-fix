@@ -122,3 +122,18 @@ Target: `targets/weak_server/server.py`, an MCP server with three tools and one 
 - Added behavior tests that catch fixes that break normal use.
 - Proved the original is untouched with a content fingerprint.
 - Limit: a folder copy is a safeguard against accidents, not a security boundary. Only run servers you trust.
+
+
+
+## Phase 4, Day 13: Attack library
+
+- Turned PlannedAttack (kind + tool + argument from the model) into real AttackCases with
+  actual payloads and judges, via a fixed PAYLOADS dict. The model never writes a payload.
+- code_injection payload prints a marker string (ATTACK_LIBRARY_PROBE) instead of anything
+  destructive: smallest input that still proves code executed.
+- Added a canary file planted fresh into each server copy, so path-traversal checks work on
+  any server, not just one with a hardcoded FAKE_SECRET.
+- baseline_cases runs every attack kind on every text argument regardless of the model's
+  plan, so the tool's coverage never depends on the model noticing everything.
+- First full run against weak_server: 5 vulnerable, 13 safe, 0 inconclusive. Matches the five
+  real planted flaws exactly, no false positives.
