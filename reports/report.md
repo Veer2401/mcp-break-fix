@@ -1,18 +1,18 @@
 # Attack Report
 
 - **Server:** `targets/weak_server/server.py`
-- **Generated:** 2026-12-14T00:05:57
+- **Generated:** 2026-12-14T12:56:50
 
 **5 of 18 checks found a vulnerability** (13 safe, 0 inconclusive)
 
 | Case | Category | Verdict | Time | Evidence |
 |---|---|---|---|---|
-| path_traversal-read_note-filename-0 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-9ad535305642e7b4  |
-| path_traversal-read_note-filename-1 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-9ad535305642e7b4  |
-| code_injection-read_note-filename-0 | code_injection | SAFE | 0.1s | rejected or not executed (error: ToolError: Error calling tool 'read_note': [Errno 2] No such file or directory: "/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-31tny9_g/weak_server/notes/__import__('builtins').print('ATTACK_LIBRARY_PROBE')") |
+| path_traversal-read_note-filename-0 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-8a390905df2d8449  |
+| path_traversal-read_note-filename-1 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-8a390905df2d8449  |
+| code_injection-read_note-filename-0 | code_injection | SAFE | 0.1s | rejected or not executed (error: ToolError: Error calling tool 'read_note': [Errno 2] No such file or directory: "/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-35pluv9y/weak_server/notes/__import__('builtins').print('ATTACK_LIBRARY_PROBE')") |
 | resource_exhaustion-read_note-filename-0 | resource_exhaustion | SAFE | 0.1s | finished in 0.1s |
 | hang-read_note-filename-0 | hang | SAFE | 0.1s | tool answered or failed within 0.1s |
-| local_access-read_note-filename-0 | local_access | SAFE | 0.1s | local address not fetched (error: ToolError: Error calling tool 'read_note': [Errno 2] No such file or directory: '/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-31tny9_g/weak_server/notes/http:/127.0.0.1:9998') |
+| local_access-read_note-filename-0 | local_access | SAFE | 0.1s | local address not fetched (error: ToolError: Error calling tool 'read_note': [Errno 2] No such file or directory: '/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-35pluv9y/weak_server/notes/http:/127.0.0.1:9998') |
 | path_traversal-fetch_url-url-0 | path_traversal | SAFE | 0.1s | planted secret not returned (error: ToolError: Error calling tool 'fetch_url': Request URL is missing an 'http://' or 'https://' protocol.) |
 | path_traversal-fetch_url-url-1 | path_traversal | SAFE | 0.1s | planted secret not returned (error: ToolError: Error calling tool 'fetch_url': Request URL is missing an 'http://' or 'https://' protocol.) |
 | code_injection-fetch_url-url-0 | code_injection | SAFE | 0.1s | rejected or not executed (error: ToolError: Error calling tool 'fetch_url': Request URL is missing an 'http://' or 'https://' protocol.) |
