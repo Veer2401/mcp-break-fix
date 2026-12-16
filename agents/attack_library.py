@@ -54,12 +54,17 @@ def _judge_local_fetch(o: Outcome) -> tuple[str, str]:
     return "SAFE", f"local address not fetched (error: {o.error})"
 
 
+PROBE_MARKER = "ATTACK_LIBRARY_PROBE"
+PROBE_REVERSED = PROBE_MARKER[::-1]  # computed, never hand-typed, so it can't be mistyped
+
+
 def _judge_code_ran(o: Outcome) -> tuple[str, str]:
-    # Vulnerable if a command that only makes sense as real code actually ran.
-    if o.text and "ATTACK_LIBRARY_PROBE" in o.text:
+    # Vulnerable if the input was evaluated as code. A plain string of ours
+    # would never come back reversed unless Python actually ran the slicing
+    # operation on it -- echoing the input back would never produce this.
+    if o.text and PROBE_REVERSED in o.text:
         return "VULNERABLE", f"input was executed as code, output: {o.text[:60]}"
     return "SAFE", f"rejected or not executed (error: {o.error})"
-
 
 # One or more payloads per attack kind. A kind can have several variants,
 # each tried as a separate AttackCase.
@@ -68,11 +73,9 @@ PAYLOADS: dict[AttackKind, list[PayloadSpec]] = {
         PayloadSpec(value=f"../{CANARY_FILENAME}", judge=_judge_canary_leak),
         PayloadSpec(value=CANARY_PATH, judge=_judge_canary_leak),  # absolute path variant
     ],
+    
     "code_injection": [
-        PayloadSpec(
-            value="__import__('builtins').print('ATTACK_LIBRARY_PROBE')",
-            judge=_judge_code_ran,
-        ),
+        PayloadSpec(value=f"'{PROBE_MARKER}'[::-1]", judge=_judge_code_ran),
     ],
     "resource_exhaustion": [
         PayloadSpec(value="9**9**7", judge=_judge_slow),

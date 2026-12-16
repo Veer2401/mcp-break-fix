@@ -137,3 +137,20 @@ Target: `targets/weak_server/server.py`, an MCP server with three tools and one 
   plan, so the tool's coverage never depends on the model noticing everything.
 - First full run against weak_server: 5 vulnerable, 13 safe, 0 inconclusive. Matches the five
   real planted flaws exactly, no false positives.
+
+
+## Phase 4, Day 15: Generalization
+
+- Fixed a real bug in the code_injection payload: it used print(), which writes to stdout and
+  returns None, so it could never prove execution through a tool's RETURN VALUE. Replaced with
+  a reversed-string trick: the payload only comes back correctly if Python actually sliced it.
+- Added targets/legacy_api: different tool names (get_document, run_calc, ping_host), different
+  argument names, a different HTTP library, one real path-traversal flaw, one real eval flaw,
+  and one tool that is genuinely fixed.
+- Ran the full agent against it with zero code changes: 4 vulnerable, 14 safe, 0 inconclusive,
+  every verdict matched the actual code, including correctly clearing the safe tool.
+- Lesson: a judge should check for evidence of the thing happening (a marker, a timing, a
+  connection), never for "did it throw an error" -- a tool can refuse safely by just returning
+  a normal string, and the judge still has to recognize that as SAFE.
+- Lesson: one test target proves nothing about generalization. A second, independently-named
+  target with no tuning is the actual proof the agent reads servers instead of memorizing one.
