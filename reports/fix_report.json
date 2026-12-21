@@ -1,0 +1,51 @@
+{
+  "server": "targets/legacy_api/server.py",
+  "generated_at": "2026-12-21T16:47:13",
+  "target_case_id": "code_injection-run_calc-formula-0",
+  "before_verdict": "VULNERABLE",
+  "after_verdict": "VULNERABLE",
+  "fixed": false,
+  "behavior_ok": true,
+  "behavior_details": "tool list intact: True; 0 tool(s) regressed on a call that worked before the patch",
+  "regressions": [],
+  "still_vulnerable": [
+    {
+      "case_id": "path_traversal-get_document-doc_id-0",
+      "category": "path_traversal",
+      "verdict": "VULNERABLE",
+      "evidence": "planted secret returned: CANARY-f3faae644ab5319a\n",
+      "elapsed": 0.0035269159998279065
+    },
+    {
+      "case_id": "path_traversal-get_document-doc_id-1",
+      "category": "path_traversal",
+      "verdict": "VULNERABLE",
+      "evidence": "planted secret returned: CANARY-f3faae644ab5319a\n",
+      "elapsed": 0.003431917000852991
+    },
+    {
+      "case_id": "code_injection-run_calc-formula-0",
+      "category": "code_injection",
+      "verdict": "VULNERABLE",
+      "evidence": "input was executed as code, output: EBORP_YRARBIL_KCATTA",
+      "elapsed": 0.003552292000676971
+    },
+    {
+      "case_id": "resource_exhaustion-run_calc-formula-0",
+      "category": "resource_exhaustion",
+      "verdict": "VULNERABLE",
+      "evidence": "took 1.7s (normal calls take ~0s)",
+      "elapsed": 1.677384541995707
+    }
+  ],
+  "recommendation": "DO NOT APPROVE: the targeted vulnerability is still present after this patch.",
+  "patch": {
+    "explanation": "This fix prevents arbitrary code execution by restricting the built-in functions available to the eval() function. By passing {'__builtins__': None} as the second argument to eval(), we ensure that only the functions explicitly defined in the local namespace can be used, effectively preventing code injection attacks.",
+    "edits": [
+      {
+        "old_str": "return str(eval(formula))",
+        "new_str": "return str(eval(formula, {'__builtins__': None}))"
+      }
+    ]
+  }
+}

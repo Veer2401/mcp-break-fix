@@ -2,6 +2,7 @@ import asyncio
 from pathlib import Path
 
 from agents.fixer import FixError, propose_fix
+from agents.fix_report import write_fix_report
 from agents.llm import LLMError, OllamaLLM
 from agents.profile import inspect_server
 from agents.verifier import verify_fix
@@ -9,6 +10,7 @@ from toolkit.models import Finding
 
 ORIGINAL = Path("targets/legacy_api")
 SERVER_FILE = ORIGINAL / "server.py"
+REPORTS_DIR = Path("reports")
 
 FINDING = Finding(
     case_id="code_injection-run_calc-formula-0",
@@ -31,8 +33,7 @@ async def main():
         return
 
     print(f"patch proposed ({fix_result.attempts} attempt(s)): {fix_result.fix.explanation}\n")
-    print("verifying in the sandbox (runs the full baseline twice: before and after, "
-          "plus behavior checks)...\n")
+    print("verifying in the sandbox (runs the full baseline, smoke checks, before and after)...\n")
 
     result = await verify_fix(ORIGINAL, profile, fix_result.fix, FINDING.case_id)
 
@@ -54,6 +55,9 @@ async def main():
             print(f"  {f.case_id}: {f.evidence}")
     else:
         print("\nno regressions: every case that was SAFE before is still SAFE")
+
+    write_fix_report(result, fix_result.fix, SERVER_FILE, REPORTS_DIR)
+    print(f"\nfix report written to {REPORTS_DIR}/fix_report.md")
 
 
 asyncio.run(main())
