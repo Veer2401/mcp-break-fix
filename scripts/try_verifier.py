@@ -31,7 +31,8 @@ async def main():
         return
 
     print(f"patch proposed ({fix_result.attempts} attempt(s)): {fix_result.fix.explanation}\n")
-    print("verifying in the sandbox (runs the full baseline twice: before and after)...\n")
+    print("verifying in the sandbox (runs the full baseline twice: before and after, "
+          "plus behavior checks)...\n")
 
     result = await verify_fix(ORIGINAL, profile, fix_result.fix, FINDING.case_id)
 
@@ -39,6 +40,8 @@ async def main():
     print(f"before:        {result.before_verdict}")
     print(f"after:         {result.after_verdict}")
     print(f"FIXED:         {result.fixed}")
+    print(f"behavior OK:   {result.behavior_ok}")
+    print(f"behavior:      {result.behavior_details}")
 
     if result.still_vulnerable:
         print(f"\nstill vulnerable after the patch ({len(result.still_vulnerable)}):")

@@ -33,6 +33,14 @@ INCOMPLETE_FIX = ProposedFix(
     explanation="block the .. pattern (misses an absolute path, which contains no ..)",
 )
 
+BREAKS_EVERYTHING_FIX = ProposedFix(
+    edits=[PatchEdit(
+        old_str="    return (ITEMS_DIR / key).read_text()",
+        new_str="    raise RuntimeError(\"oops, this blocks ALL use, not just attacks\")",
+    )],
+    explanation="(deliberately bad fix, for testing) blocks every call, not just malicious ones",
+)
+
 
 def test_a_correct_fix_flips_both_traversal_variants_to_safe():
     async def run():
@@ -66,6 +74,23 @@ def test_an_incomplete_fix_is_caught_by_the_sibling_variant():
     # vulnerable. This is exactly the gap "fixed" alone would hide.
     still_vulnerable_ids = {f.case_id for f in result.still_vulnerable}
     assert "path_traversal-read_item-key-1" in still_vulnerable_ids
+
+
+def test_a_fix_that_breaks_normal_use_is_flagged_by_behavior_ok():
+    async def run():
+        profile = await inspect_server(TARGET / "server.py")
+        return await verify_fix(TARGET, profile, BREAKS_EVERYTHING_FIX, "path_traversal-read_item-key-0")
+
+    result = asyncio.run(run())
+
+    # It DOES close the vulnerability -- raising on every call blocks the
+    # attack too. A verifier that only checked "fixed" would call this a win.
+    assert result.after_verdict == "SAFE"
+    assert result.fixed is True
+
+    # But the tool is now useless for legitimate calls too. This is exactly
+    # what behavior_ok exists to catch.
+    assert result.behavior_ok is False
 
 
 def test_original_file_on_disk_is_never_modified():

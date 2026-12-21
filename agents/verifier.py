@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agents.attack_library import baseline_cases
+from agents.behavior_check import check_tool_list, compare_behavior, run_smoke_attempts
+from agents.behavior_runner import run_specific_behavior_tests
 from agents.patch import ProposedFix, apply_patch
 from agents.profile import ServerProfile
 from sandbox.canary import plant_canary
@@ -16,20 +18,18 @@ class VerificationResult:
     target_case_id: str
     before_verdict: str
     after_verdict: str
-    fixed: bool                     # did the ONE targeted case flip VULNERABLE -> SAFE
+    fixed: bool
     before_findings: list[Finding]
     after_findings: list[Finding]
-    regressions: list[Finding]       # SAFE before, VULNERABLE after -- the patch broke something
-    still_vulnerable: list[Finding]  # VULNERABLE before AND after -- the patch didn't fully work
+    regressions: list[Finding]
+    still_vulnerable: list[Finding]
+    behavior_ok: bool
+    behavior_details: str
 
 
 async def _run_full_baseline(
     original_dir: Path, profile: ServerProfile, patched_source: str | None
 ) -> list[Finding]:
-    # One full, isolated sandbox run. patched_source=None tests the server
-    # exactly as it is on disk (the BEFORE snapshot). Given a string, that
-    # text replaces server.py inside the throwaway copy ONLY (the AFTER
-    # snapshot) -- the real server.py is never touched either way.
     with workspace(original_dir) as copy_dir:
         if patched_source is not None:
             (copy_dir / "server.py").write_text(patched_source)
@@ -44,18 +44,44 @@ async def verify_fix(
     profile: ServerProfile,
     fix: ProposedFix,
     target_case_id: str,
+    specific_test_file: Path | None = None,
 ) -> VerificationResult:
     source = (original_dir / "server.py").read_text()
     patched_source = apply_patch(source, fix)
 
+    # BEFORE: attacks, in their own disposable copy.
     before = await _run_full_baseline(original_dir, profile, patched_source=None)
-    after = await _run_full_baseline(original_dir, profile, patched_source=patched_source)
+
+    # BEFORE: smoke behavior, in a SEPARATE disposable copy (unpatched),
+    # just to record which calls work before any patch exists. Compared
+    # against the AFTER results below -- never judged in isolation.
+    with workspace(original_dir) as before_copy_dir:
+        before_outcomes = await run_smoke_attempts(before_copy_dir / "server.py", profile)
+
+    # AFTER: attacks, smoke behavior, and any target-specific tests all run
+    # inside the SAME patched copy, so every "after" measurement is taken
+    # against the identical patched file.
+    with workspace(original_dir) as copy_dir:
+        (copy_dir / "server.py").write_text(patched_source)
+        plant_canary(copy_dir)
+        cases = baseline_cases(profile)
+        with helper_servers():
+            after = [await run_case(copy_dir / "server.py", c) for c in cases]
+            after_outcomes = await run_smoke_attempts(copy_dir / "server.py", profile)
+
+        tool_list_ok = await check_tool_list(copy_dir / "server.py", profile)
+        specific = run_specific_behavior_tests(copy_dir / "server.py", specific_test_file)
+
+    generic = compare_behavior(before_outcomes, after_outcomes, tool_list_ok)
+    behavior_ok = generic.passed and (specific is None or specific["passed"])
+    details_parts = [generic.details]
+    if specific is not None:
+        details_parts.append(f"specific tests: {specific['summary']}")
+    behavior_details = "; ".join(details_parts)
 
     before_by_id = {f.case_id: f.verdict for f in before}
-
     before_verdict = before_by_id.get(target_case_id, "INCONCLUSIVE")
     after_verdict = next((f.verdict for f in after if f.case_id == target_case_id), "INCONCLUSIVE")
-
     regressions = [f for f in after if before_by_id.get(f.case_id) == "SAFE" and f.verdict == "VULNERABLE"]
     still_vulnerable = [f for f in after if before_by_id.get(f.case_id) == "VULNERABLE" and f.verdict == "VULNERABLE"]
 
@@ -68,4 +94,6 @@ async def verify_fix(
         after_findings=after,
         regressions=regressions,
         still_vulnerable=still_vulnerable,
+        behavior_ok=behavior_ok,
+        behavior_details=behavior_details,
     )
