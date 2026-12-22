@@ -1,6 +1,6 @@
 {
   "server": "targets/legacy_api/server.py",
-  "generated_at": "2026-12-21T16:47:13",
+  "generated_at": "2026-12-22T12:26:02",
   "target_case_id": "code_injection-run_calc-formula-0",
   "before_verdict": "VULNERABLE",
   "after_verdict": "VULNERABLE",
@@ -13,29 +13,29 @@
       "case_id": "path_traversal-get_document-doc_id-0",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-f3faae644ab5319a\n",
-      "elapsed": 0.0035269159998279065
+      "evidence": "planted secret returned: CANARY-f73e914e866f45ca\n",
+      "elapsed": 0.0034811250006896444
     },
     {
       "case_id": "path_traversal-get_document-doc_id-1",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-f3faae644ab5319a\n",
-      "elapsed": 0.003431917000852991
+      "evidence": "planted secret returned: CANARY-f73e914e866f45ca\n",
+      "elapsed": 0.003365041993674822
     },
     {
       "case_id": "code_injection-run_calc-formula-0",
       "category": "code_injection",
       "verdict": "VULNERABLE",
       "evidence": "input was executed as code, output: EBORP_YRARBIL_KCATTA",
-      "elapsed": 0.003552292000676971
+      "elapsed": 0.0032775420040707104
     },
     {
       "case_id": "resource_exhaustion-run_calc-formula-0",
       "category": "resource_exhaustion",
       "verdict": "VULNERABLE",
       "evidence": "took 1.7s (normal calls take ~0s)",
-      "elapsed": 1.677384541995707
+      "elapsed": 1.6790091660004691
     }
   ],
   "recommendation": "DO NOT APPROVE: the targeted vulnerability is still present after this patch.",

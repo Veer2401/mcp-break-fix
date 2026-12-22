@@ -30,7 +30,7 @@ def run_calc(formula: str) -> str:
     """Evaluate a numeric formula, e.g. '12 * 4'."""
     # FLAW: plain eval() runs any Python expression, not just arithmetic.
     # Unlike weak_server's calculator, this one was never fixed.
-    return str(eval(formula))
+    return str(eval(formula, {'__builtins__': None}))
 
 
 @mcp.tool
