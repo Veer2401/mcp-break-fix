@@ -1,4 +1,5 @@
 import asyncio
+import sys
 from pathlib import Path
 
 from agents.apply import confirm_and_apply
@@ -6,29 +7,43 @@ from agents.fix_report import _recommendation, write_fix_report
 from agents.fixer import FixError, propose_fix
 from agents.llm import LLMError, OllamaLLM
 from agents.profile import inspect_server
+from agents.select_finding import FindingSelectionError, load_findings, select_finding
 from agents.verifier import verify_fix
-from toolkit.models import Finding
 
-ORIGINAL = Path("targets/legacy_api")
-SERVER_FILE = ORIGINAL / "server.py"
 REPORTS_DIR = Path("reports")
 
-FINDING = Finding(
-    case_id="code_injection-run_calc-formula-0",
-    category="code_injection",
-    verdict="VULNERABLE",
-    evidence="input was executed as code, output: EBORP_YRARBIL_KCATTA",
-    elapsed=0.0,
-)
+# Usage:
+#   python -m scripts.try_apply path/to/server.py
+#   python -m scripts.try_apply path/to/server.py --case-id some-specific-id
+SERVER_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("targets/legacy_api/server.py")
+CASE_ID = None
+if "--case-id" in sys.argv:
+    CASE_ID = sys.argv[sys.argv.index("--case-id") + 1]
 
 
 async def main():
+    original_dir = SERVER_FILE.parent
     profile = await inspect_server(SERVER_FILE)
+
+    report_path = REPORTS_DIR / "report.json"
+    if not report_path.exists():
+        print(f"No scan report found at {report_path}. Run a scan first:")
+        print(f"  python -m scripts.run_agent {SERVER_FILE}")
+        return
+
+    findings = load_findings(report_path)
+    try:
+        finding = select_finding(findings, CASE_ID)
+    except FindingSelectionError as e:
+        print(f"Cannot select a finding to fix: {e}")
+        return
+
+    print(f"fixing: {finding.case_id} -- {finding.evidence}\n")
+
     source = SERVER_FILE.read_text()
     llm = OllamaLLM()
-
     try:
-        fix_result = propose_fix(llm, FINDING, source)
+        fix_result = propose_fix(llm, finding, source)
     except (LLMError, FixError) as e:
         print(f"FAILED to produce a patch: {e}")
         return
@@ -36,7 +51,7 @@ async def main():
     print(f"patch proposed: {fix_result.fix.explanation}\n")
     print("verifying in the sandbox...\n")
 
-    result = await verify_fix(ORIGINAL, profile, fix_result.fix, FINDING.case_id)
+    result = await verify_fix(original_dir, profile, fix_result.fix, finding.case_id)
     write_fix_report(result, fix_result.fix, SERVER_FILE, REPORTS_DIR)
 
     print(f"before: {result.before_verdict}  after: {result.after_verdict}  "

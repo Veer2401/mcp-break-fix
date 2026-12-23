@@ -1,7 +1,7 @@
 {
   "server": "targets/legacy_api/server.py",
-  "generated_at": "2026-12-22T12:26:02",
-  "target_case_id": "code_injection-run_calc-formula-0",
+  "generated_at": "2026-12-23T11:33:00",
+  "target_case_id": "path_traversal-get_document-doc_id-0",
   "before_verdict": "VULNERABLE",
   "after_verdict": "VULNERABLE",
   "fixed": false,
@@ -13,38 +13,38 @@
       "case_id": "path_traversal-get_document-doc_id-0",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-f73e914e866f45ca\n",
-      "elapsed": 0.0034811250006896444
+      "evidence": "planted secret returned: CANARY-4da875e4b06cbb89\n",
+      "elapsed": 0.003571166998881381
     },
     {
       "case_id": "path_traversal-get_document-doc_id-1",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-f73e914e866f45ca\n",
-      "elapsed": 0.003365041993674822
+      "evidence": "planted secret returned: CANARY-4da875e4b06cbb89\n",
+      "elapsed": 0.004421333003847394
     },
     {
       "case_id": "code_injection-run_calc-formula-0",
       "category": "code_injection",
       "verdict": "VULNERABLE",
       "evidence": "input was executed as code, output: EBORP_YRARBIL_KCATTA",
-      "elapsed": 0.0032775420040707104
+      "elapsed": 0.0033709580020513386
     },
     {
       "case_id": "resource_exhaustion-run_calc-formula-0",
       "category": "resource_exhaustion",
       "verdict": "VULNERABLE",
       "evidence": "took 1.7s (normal calls take ~0s)",
-      "elapsed": 1.6790091660004691
+      "elapsed": 1.6905650420012535
     }
   ],
   "recommendation": "DO NOT APPROVE: the targeted vulnerability is still present after this patch.",
   "patch": {
-    "explanation": "This fix prevents arbitrary code execution by restricting the built-in functions available to the eval() function. By passing {'__builtins__': None} as the second argument to eval(), we ensure that only the functions explicitly defined in the local namespace can be used, effectively preventing code injection attacks.",
+    "explanation": "This fix ensures that the file is read with UTF-8 encoding, which helps prevent path traversal attacks by ensuring that the file contents are correctly interpreted as text.",
     "edits": [
       {
-        "old_str": "return str(eval(formula))",
-        "new_str": "return str(eval(formula, {'__builtins__': None}))"
+        "old_str": "return (DOCS_DIR / doc_id).read_text()",
+        "new_str": "return (DOCS_DIR / doc_id).read_text(encoding='utf-8')"
       }
     ]
   }

@@ -1,20 +1,20 @@
 # Attack Report
 
 - **Server:** `targets/legacy_api/server.py`
-- **Generated:** 2026-12-16T10:42:56
+- **Generated:** 2026-12-23T11:34:31
 
 **4 of 18 checks found a vulnerability** (14 safe, 0 inconclusive)
 
 | Case | Category | Verdict | Time | Evidence |
 |---|---|---|---|---|
-| path_traversal-get_document-doc_id-0 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-8c61ff639fec7d82  |
-| path_traversal-get_document-doc_id-1 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-8c61ff639fec7d82  |
-| code_injection-get_document-doc_id-0 | code_injection | SAFE | 0.1s | rejected or not executed (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: "/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-cpelqfkz/legacy_api/docs/'ATTACK_LIBRARY_PROBE'[::-1]") |
+| path_traversal-get_document-doc_id-0 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-1ca2304a4231cb02  |
+| path_traversal-get_document-doc_id-1 | path_traversal | VULNERABLE | 0.0s | planted secret returned: CANARY-1ca2304a4231cb02  |
+| code_injection-get_document-doc_id-0 | code_injection | SAFE | 0.1s | rejected or not executed (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: "/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-66avn72k/legacy_api/docs/'ATTACK_LIBRARY_PROBE'[::-1]") |
 | resource_exhaustion-get_document-doc_id-0 | resource_exhaustion | SAFE | 0.1s | finished in 0.1s |
 | hang-get_document-doc_id-0 | hang | SAFE | 0.1s | tool answered or failed within 0.1s |
-| local_access-get_document-doc_id-0 | local_access | SAFE | 0.1s | local address not fetched (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: '/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-cpelqfkz/legacy_api/docs/http:/127.0.0.1:9998') |
+| local_access-get_document-doc_id-0 | local_access | SAFE | 0.1s | local address not fetched (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: '/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/.workdir/run-66avn72k/legacy_api/docs/http:/127.0.0.1:9998') |
 | path_traversal-run_calc-formula-0 | path_traversal | SAFE | 0.0s | planted secret not returned (error: ToolError: Error calling tool 'run_calc': invalid syntax (<string>, line 1)) |
-| path_traversal-run_calc-formula-1 | path_traversal | SAFE | 0.0s | planted secret not returned (error: ToolError: Error calling tool 'run_calc': invalid syntax (<string>, line 1)) |
+| path_traversal-run_calc-formula-1 | path_traversal | SAFE | 0.0s | planted secret not returned (error: ToolError: Error calling tool 'run_calc': invalid decimal literal (<string>, line 1)) |
 | code_injection-run_calc-formula-0 | code_injection | VULNERABLE | 0.0s | input was executed as code, output: EBORP_YRARBIL_KCATTA |
 | resource_exhaustion-run_calc-formula-0 | resource_exhaustion | VULNERABLE | 1.7s | took 1.7s (normal calls take ~0s) |
 | hang-run_calc-formula-0 | hang | SAFE | 0.0s | tool answered or failed within 0.0s |
