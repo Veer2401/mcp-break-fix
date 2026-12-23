@@ -1,12 +1,14 @@
 import hashlib
 import shutil
+import os
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-# Where all throwaway copies live. Built from this file's location, so it is
-# always <project root>/.workdir no matter which folder you run things from.
-WORKDIR_ROOT = Path(__file__).resolve().parent.parent / ".workdir"
+# Use the current working directory (where the user runs the command from),
+# never a path inside the installed package -- site-packages/ is often
+# read-only, and even when writable, polluting it is bad practice.
+WORKDIR_ROOT = Path(os.getcwd()) / ".workdir"
 
 # Things we never copy or hash: Python caches and macOS clutter.
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".venv", ".DS_Store")

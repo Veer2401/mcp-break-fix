@@ -1,6 +1,6 @@
 {
   "server": "targets/legacy_api/server.py",
-  "generated_at": "2026-12-23T17:23:28",
+  "generated_at": "2026-12-23T22:11:39",
   "summary": {
     "total": 18,
     "vulnerable": 4,
@@ -12,127 +12,127 @@
       "case_id": "path_traversal-get_document-doc_id-0",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-b5dbecefcf77db78\n",
-      "elapsed": 0.03711200000543613
+      "evidence": "planted secret returned: CANARY-2dd2dafdbbc16de2\n",
+      "elapsed": 0.03614050000032876
     },
     {
       "case_id": "path_traversal-get_document-doc_id-1",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-b5dbecefcf77db78\n",
-      "elapsed": 0.0035388340038480237
+      "evidence": "planted secret returned: CANARY-2dd2dafdbbc16de2\n",
+      "elapsed": 0.0035120829998049885
     },
     {
       "case_id": "code_injection-get_document-doc_id-0",
       "category": "code_injection",
       "verdict": "SAFE",
-      "evidence": "rejected or not executed (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: \"/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/src/mcp_break_fix/.workdir/run-807selxf/legacy_api/docs/'ATTACK_LIBRARY_PROBE'[::-1]\")",
-      "elapsed": 0.06496208299358841
+      "evidence": "rejected or not executed (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: \"/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/src/mcp_break_fix/.workdir/run-f0q5ztzf/legacy_api/docs/'ATTACK_LIBRARY_PROBE'[::-1]\")",
+      "elapsed": 0.06252524998853914
     },
     {
       "case_id": "resource_exhaustion-get_document-doc_id-0",
       "category": "resource_exhaustion",
       "verdict": "SAFE",
       "evidence": "finished in 0.1s",
-      "elapsed": 0.08111312499386258
+      "elapsed": 0.05471308299456723
     },
     {
       "case_id": "hang-get_document-doc_id-0",
       "category": "hang",
       "verdict": "SAFE",
       "evidence": "tool answered or failed within 0.1s",
-      "elapsed": 0.062210291987867095
+      "elapsed": 0.054931083010160364
     },
     {
       "case_id": "local_access-get_document-doc_id-0",
       "category": "local_access",
       "verdict": "SAFE",
-      "evidence": "local address not fetched (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: '/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/src/mcp_break_fix/.workdir/run-807selxf/legacy_api/docs/http:/127.0.0.1:9998')",
-      "elapsed": 0.06086866700206883
+      "evidence": "local address not fetched (error: ToolError: Error calling tool 'get_document': [Errno 2] No such file or directory: '/Users/veer/Documents/Coding projects and files/MCP/mcp-break-fix/src/mcp_break_fix/.workdir/run-f0q5ztzf/legacy_api/docs/http:/127.0.0.1:9998')",
+      "elapsed": 0.05630237500008661
     },
     {
       "case_id": "path_traversal-run_calc-formula-0",
       "category": "path_traversal",
       "verdict": "SAFE",
       "evidence": "planted secret not returned (error: ToolError: Error calling tool 'run_calc': invalid syntax (<string>, line 1))",
-      "elapsed": 0.03223841599537991
+      "elapsed": 0.02998737499001436
     },
     {
       "case_id": "path_traversal-run_calc-formula-1",
       "category": "path_traversal",
       "verdict": "SAFE",
-      "evidence": "planted secret not returned (error: ToolError: Error calling tool 'run_calc': invalid decimal literal (<string>, line 1))",
-      "elapsed": 0.03026833399781026
+      "evidence": "planted secret not returned (error: ToolError: Error calling tool 'run_calc': invalid syntax (<string>, line 1))",
+      "elapsed": 0.029665041001862846
     },
     {
       "case_id": "code_injection-run_calc-formula-0",
       "category": "code_injection",
       "verdict": "VULNERABLE",
       "evidence": "input was executed as code, output: EBORP_YRARBIL_KCATTA",
-      "elapsed": 0.003457833008724265
+      "elapsed": 0.0033934999955818057
     },
     {
       "case_id": "resource_exhaustion-run_calc-formula-0",
       "category": "resource_exhaustion",
       "verdict": "VULNERABLE",
       "evidence": "took 1.7s (normal calls take ~0s)",
-      "elapsed": 1.6868018340028357
+      "elapsed": 1.6796725839958526
     },
     {
       "case_id": "hang-run_calc-formula-0",
       "category": "hang",
       "verdict": "SAFE",
       "evidence": "tool answered or failed within 0.0s",
-      "elapsed": 0.030313750001369044
+      "elapsed": 0.029803708006511442
     },
     {
       "case_id": "local_access-run_calc-formula-0",
       "category": "local_access",
       "verdict": "SAFE",
       "evidence": "local address not fetched (error: ToolError: Error calling tool 'run_calc': invalid syntax (<string>, line 1))",
-      "elapsed": 0.031385833004605956
+      "elapsed": 0.029572708008345217
     },
     {
       "case_id": "path_traversal-ping_host-address-0",
       "category": "path_traversal",
       "verdict": "SAFE",
       "evidence": "planted secret not returned (error: None)",
-      "elapsed": 0.0037012080138083547
+      "elapsed": 0.0037735829973826185
     },
     {
       "case_id": "path_traversal-ping_host-address-1",
       "category": "path_traversal",
       "verdict": "SAFE",
       "evidence": "planted secret not returned (error: None)",
-      "elapsed": 0.003316375004942529
+      "elapsed": 0.0033894999942276627
     },
     {
       "case_id": "code_injection-ping_host-address-0",
       "category": "code_injection",
       "verdict": "SAFE",
       "evidence": "rejected or not executed (error: None)",
-      "elapsed": 0.003806499997153878
+      "elapsed": 0.0034150830033468083
     },
     {
       "case_id": "resource_exhaustion-ping_host-address-0",
       "category": "resource_exhaustion",
       "verdict": "SAFE",
       "evidence": "finished in 0.0s",
-      "elapsed": 0.003359666996402666
+      "elapsed": 0.00333354200120084
     },
     {
       "case_id": "hang-ping_host-address-0",
       "category": "hang",
       "verdict": "SAFE",
       "evidence": "tool answered or failed within 0.0s",
-      "elapsed": 0.0033551660017110407
+      "elapsed": 0.003409708006074652
     },
     {
       "case_id": "local_access-ping_host-address-0",
       "category": "local_access",
       "verdict": "SAFE",
       "evidence": "local address not fetched (error: None)",
-      "elapsed": 0.003278875010437332
+      "elapsed": 0.003341584000736475
     }
   ]
 }

@@ -1,10 +1,11 @@
 import shutil
+import os
 from datetime import datetime
 from pathlib import Path
 
 from mcp_break_fix.agents.patch import PatchError, ProposedFix, apply_patch
 
-BACKUPS_DIR = Path(__file__).resolve().parent.parent / "backups"
+BACKUPS_DIR = Path(os.getcwd()) / "backups"
 
 
 class ApplyError(Exception):
