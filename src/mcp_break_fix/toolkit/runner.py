@@ -7,7 +7,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from mcp.types import TextContent
 
-from toolkit.models import AttackCase, Finding, Outcome
+from mcp_break_fix.toolkit.models import AttackCase, Finding, Outcome
 
 # The launcher that applies resource limits and then runs the server.
 LAUNCHER = Path(__file__).resolve().parent.parent / "sandbox" / "launcher.py"

@@ -3,7 +3,7 @@ from pathlib import Path
 from fastmcp import Client
 from pydantic import BaseModel
 
-from toolkit.runner import make_transport
+from mcp_break_fix.toolkit.runner import make_transport
 
 MAX_SOURCE_CHARS = 20_000  # we never send more than this much code to a model
 

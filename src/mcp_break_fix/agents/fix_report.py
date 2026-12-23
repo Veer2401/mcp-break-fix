@@ -3,8 +3,8 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from agents.patch import ProposedFix
-from agents.verifier import VerificationResult
+from mcp_break_fix.agents.patch import ProposedFix
+from mcp_break_fix.agents.verifier import VerificationResult
 
 
 def _cell(text: str) -> str:

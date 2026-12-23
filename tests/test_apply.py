@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from agents.apply import ApplyError, apply_to_original, backup_original
-from agents.patch import PatchEdit, ProposedFix
+from mcp_break_fix.agents.apply import ApplyError, apply_to_original, backup_original
+from mcp_break_fix.agents.patch import PatchEdit, ProposedFix
 
 SOURCE = "def run_calc(formula):\n    return str(eval(formula))\n"
 

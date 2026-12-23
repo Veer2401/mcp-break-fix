@@ -1,15 +1,15 @@
 import asyncio
 from pathlib import Path
 
-from agents.attack_library import baseline_cases, build_cases
-from agents.llm import LLMError, OllamaLLM
-from agents.planner import PlanError, plan_attacks
-from agents.profile import inspect_server
-from sandbox.canary import plant_canary
-from sandbox.helpers import helper_servers
-from sandbox.workspace import workspace
-from toolkit.report import build_summary, write_reports
-from toolkit.runner import run_case
+from mcp_break_fix.agents.attack_library import baseline_cases, build_cases
+from mcp_break_fix.agents.llm import LLMError, OllamaLLM
+from mcp_break_fix.agents.planner import PlanError, plan_attacks
+from mcp_break_fix.agents.profile import inspect_server
+from mcp_break_fix.sandbox.canary import plant_canary
+from mcp_break_fix.sandbox.helpers import helper_servers
+from mcp_break_fix.sandbox.workspace import workspace
+from mcp_break_fix.toolkit.report import build_summary, write_reports
+from mcp_break_fix.toolkit.runner import run_case
 
 ORIGINAL = Path("targets/weak_server")
 

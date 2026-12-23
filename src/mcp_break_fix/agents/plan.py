@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from agents.profile import ServerProfile
+from mcp_break_fix.agents.profile import ServerProfile
 
 # The ONLY attack types the agent may ask for. Each one maps to fixed payloads
 # and a fixed judge that we write ourselves (Day 13). The model picks from this

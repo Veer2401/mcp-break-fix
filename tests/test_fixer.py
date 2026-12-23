@@ -1,7 +1,7 @@
 import pytest
 
-from agents.fixer import FixError, build_fix_prompt, propose_fix
-from toolkit.models import Finding
+from mcp_break_fix.agents.fixer import FixError, build_fix_prompt, propose_fix
+from mcp_break_fix.toolkit.models import Finding
 
 SOURCE = "def run_calc(formula):\n    return str(eval(formula))\n"
 

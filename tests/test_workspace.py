@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from sandbox.workspace import cleanup_workspace, hash_folder, workspace
+from mcp_break_fix.sandbox.workspace import cleanup_workspace, hash_folder, workspace
 
 ORIGINAL = Path(__file__).resolve().parent.parent / "targets" / "weak_server"
 

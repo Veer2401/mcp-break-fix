@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from agents.select_finding import FindingSelectionError, load_findings, select_finding
-from toolkit.models import Finding
+from mcp_break_fix.agents.select_finding import FindingSelectionError, load_findings, select_finding
+from mcp_break_fix.toolkit.models import Finding
 
 VULN_1 = Finding(case_id="a", category="path_traversal", verdict="VULNERABLE", evidence="x", elapsed=0.0)
 VULN_2 = Finding(case_id="b", category="hang", verdict="VULNERABLE", evidence="y", elapsed=1.0)

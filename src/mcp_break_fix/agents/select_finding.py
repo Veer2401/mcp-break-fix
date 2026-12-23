@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from toolkit.models import Finding
+from mcp_break_fix.toolkit.models import Finding
 
 
 class FindingSelectionError(Exception):

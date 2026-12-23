@@ -1,9 +1,9 @@
 import asyncio
 from pathlib import Path
 
-from agents.fixer import FixError, propose_fix
-from agents.llm import LLMError, OllamaLLM
-from toolkit.models import Finding
+from mcp_break_fix.agents.fixer import FixError, propose_fix
+from mcp_break_fix.agents.llm import LLMError, OllamaLLM
+from mcp_break_fix.toolkit.models import Finding
 
 SERVER_FILE = Path("targets/legacy_api/server.py")
 

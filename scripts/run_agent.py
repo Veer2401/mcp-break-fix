@@ -1,7 +1,7 @@
 import asyncio
 import sys
 
-from agents.graph import build_graph
+from mcp_break_fix.agents.graph import build_graph
 
 SERVER = sys.argv[1] if len(sys.argv) > 1 else "targets/weak_server/server.py"
 

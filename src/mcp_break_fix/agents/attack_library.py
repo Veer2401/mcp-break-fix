@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 from typing import Callable
 
-from sandbox.canary import CANARY_FILENAME
-from toolkit.models import AttackCase, Outcome
-from agents.plan import AttackKind, PlannedAttack
+from mcp_break_fix.sandbox.canary import CANARY_FILENAME
+from mcp_break_fix.toolkit.models import AttackCase, Outcome
+from mcp_break_fix.agents.plan import AttackKind, PlannedAttack
 
 # {SERVER_DIR} is replaced by the runner (toolkit/runner.py, Day 9) with the
 # folder of whichever server copy is actually being tested.

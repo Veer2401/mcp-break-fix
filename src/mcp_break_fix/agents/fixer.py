@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from agents.llm import LLM
-from agents.patch import PatchEdit, PatchError, ProposedFix, apply_patch
-from toolkit.models import Finding
+from mcp_break_fix.agents.llm import LLM
+from mcp_break_fix.agents.patch import PatchEdit, PatchError, ProposedFix, apply_patch
+from mcp_break_fix.toolkit.models import Finding
 
 FIX_SCHEMA = {
     "type": "object",

@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from sandbox.workspace import hash_folder, workspace
+from mcp_break_fix.sandbox.workspace import hash_folder, workspace
 
 ORIGINAL = Path("targets/weak_server")
 

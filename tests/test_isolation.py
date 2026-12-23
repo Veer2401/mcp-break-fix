@@ -1,10 +1,10 @@
 import asyncio
 from pathlib import Path
 
-from sandbox.launcher import CPU_LIMIT
-from sandbox.workspace import workspace
-from toolkit.attacks import ATTACKS
-from toolkit.runner import call_tool_with_timeout, run_case
+from mcp_break_fix.sandbox.launcher import CPU_LIMIT
+from mcp_break_fix.sandbox.workspace import workspace
+from mcp_break_fix.toolkit.attacks import ATTACKS
+from mcp_break_fix.toolkit.runner import call_tool_with_timeout, run_case
 
 ROOT = Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "fixtures" / "env_probe_server.py"

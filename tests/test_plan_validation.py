@@ -1,8 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from agents.plan import MAX_ATTACKS, AttackKind, AttackPlan, PlannedAttack, validate_plan
-from agents.profile import ParamInfo, ServerProfile, ToolInfo
+from mcp_break_fix.agents.plan import MAX_ATTACKS, AttackKind, AttackPlan, PlannedAttack, validate_plan
+from mcp_break_fix.agents.profile import ParamInfo, ServerProfile, ToolInfo
 
 # A small made-up server, so these tests don't need to start a real one.
 PROFILE = ServerProfile(

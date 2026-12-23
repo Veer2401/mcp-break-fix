@@ -1,9 +1,9 @@
 import asyncio
 from pathlib import Path
 
-from agents.patch import PatchEdit, ProposedFix
-from agents.profile import inspect_server
-from agents.verifier import verify_fix
+from mcp_break_fix.agents.patch import PatchEdit, ProposedFix
+from mcp_break_fix.agents.profile import inspect_server
+from mcp_break_fix.agents.verifier import verify_fix
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "tests" / "fixtures" / "verify_target"

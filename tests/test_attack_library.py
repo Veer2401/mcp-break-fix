@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from agents.attack_library import baseline_cases, build_cases
-from agents.plan import PlannedAttack
-from agents.profile import ParamInfo, ServerProfile, ToolInfo
+from mcp_break_fix.agents.attack_library import baseline_cases, build_cases
+from mcp_break_fix.agents.plan import PlannedAttack
+from mcp_break_fix.agents.profile import ParamInfo, ServerProfile, ToolInfo
 
 
 def test_build_cases_fills_in_the_real_payload():

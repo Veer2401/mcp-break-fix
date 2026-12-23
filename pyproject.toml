@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-break-fix"
+version = "0.1.0"
+description = "Attacks an MCP server in a sandbox, proposes a fix, and re-verifies it before touching the real file."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp",
+    "httpx",
+    "pydantic",
+    "langgraph",
+]
+
+[project.scripts]
+mcp-break-fix = "mcp_break_fix.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

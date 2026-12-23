@@ -1,0 +1,2 @@
+[console_scripts]
+mcp-break-fix = mcp_break_fix.cli:main

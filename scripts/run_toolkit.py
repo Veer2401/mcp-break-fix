@@ -3,10 +3,10 @@ import sys
 import time
 from pathlib import Path
 
-from toolkit.attacks import ATTACKS
-from toolkit.models import Finding
-from toolkit.report import build_summary, write_reports
-from toolkit.runner import run_case
+from mcp_break_fix.toolkit.attacks import ATTACKS
+from mcp_break_fix.toolkit.models import Finding
+from mcp_break_fix.toolkit.report import build_summary, write_reports
+from mcp_break_fix.toolkit.runner import run_case
 
 # By default this attacks the original server. To attack another one:
 #   python -m scripts.run_toolkit path/to/server.py

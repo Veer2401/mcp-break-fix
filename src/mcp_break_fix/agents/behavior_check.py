@@ -2,8 +2,8 @@ from pathlib import Path
 
 from fastmcp import Client
 
-from agents.profile import ServerProfile, ToolInfo
-from toolkit.runner import make_transport
+from mcp_break_fix.agents.profile import ServerProfile, ToolInfo
+from mcp_break_fix.toolkit.runner import make_transport
 
 
 class BehaviorCheck:

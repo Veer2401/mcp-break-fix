@@ -2,9 +2,9 @@ import asyncio
 import sys
 from pathlib import Path
 
-from agents.llm import LLMError, OllamaLLM
-from agents.planner import PlanError, plan_attacks
-from agents.profile import inspect_server
+from mcp_break_fix.agents.llm import LLMError, OllamaLLM
+from mcp_break_fix.agents.planner import PlanError, plan_attacks
+from mcp_break_fix.agents.profile import inspect_server
 
 SERVER = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("targets/weak_server/server.py")
 

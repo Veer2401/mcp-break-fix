@@ -1,7 +1,7 @@
 import pytest
 
-from agents.planner import PlanError, build_user_prompt, make_plan_schema, plan_attacks
-from agents.profile import ParamInfo, ServerProfile, ToolInfo
+from mcp_break_fix.agents.planner import PlanError, build_user_prompt, make_plan_schema, plan_attacks
+from mcp_break_fix.agents.profile import ParamInfo, ServerProfile, ToolInfo
 
 PROFILE = ServerProfile(
     server_file="fake/server.py",

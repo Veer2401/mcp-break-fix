@@ -3,9 +3,9 @@ from typing import get_args
 
 from pydantic import ValidationError
 
-from agents.llm import LLM
-from agents.plan import AttackKind, AttackPlan, PlannedAttack, Rejection, validate_plan
-from agents.profile import ServerProfile
+from mcp_break_fix.agents.llm import LLM
+from mcp_break_fix.agents.plan import AttackKind, AttackPlan, PlannedAttack, Rejection, validate_plan
+from mcp_break_fix.agents.profile import ServerProfile
 
 KINDS = list(get_args(AttackKind))  # the allowed attack types, from plan.py
 

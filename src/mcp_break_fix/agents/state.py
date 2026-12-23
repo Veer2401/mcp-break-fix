@@ -1,8 +1,8 @@
 from typing import TypedDict
 
-from agents.plan import PlannedAttack, Rejection
-from agents.profile import ServerProfile
-from toolkit.models import Finding
+from mcp_break_fix.agents.plan import PlannedAttack, Rejection
+from mcp_break_fix.agents.profile import ServerProfile
+from mcp_break_fix.toolkit.models import Finding
 
 
 class AgentState(TypedDict, total=False):

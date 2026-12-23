@@ -1,5 +1,5 @@
 
-from toolkit.models import AttackCase, Outcome
+from mcp_break_fix.toolkit.models import AttackCase, Outcome
 
 SECRET_MARKER = "FAKE_SECRET"
 LOCAL_MARKER = "FAST_LOCAL_OK"  # what scripts/fast_server.py answers with

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 
-from toolkit.runner import call_tool_with_timeout
+from mcp_break_fix.toolkit.runner import call_tool_with_timeout
 
 SERVER = Path(os.environ.get("TARGET_SERVER", "targets/weak_server/server.py"))
 

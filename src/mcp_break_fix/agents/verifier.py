@@ -1,16 +1,16 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from agents.attack_library import baseline_cases
-from agents.behavior_check import check_tool_list, compare_behavior, run_smoke_attempts
-from agents.behavior_runner import run_specific_behavior_tests
-from agents.patch import ProposedFix, apply_patch
-from agents.profile import ServerProfile
-from sandbox.canary import plant_canary
-from sandbox.helpers import helper_servers
-from sandbox.workspace import workspace
-from toolkit.models import Finding
-from toolkit.runner import run_case
+from mcp_break_fix.agents.attack_library import baseline_cases
+from mcp_break_fix.agents.behavior_check import check_tool_list, compare_behavior, run_smoke_attempts
+from mcp_break_fix.agents.behavior_runner import run_specific_behavior_tests
+from mcp_break_fix.agents.patch import ProposedFix, apply_patch
+from mcp_break_fix.agents.profile import ServerProfile
+from mcp_break_fix.sandbox.canary import plant_canary
+from mcp_break_fix.sandbox.helpers import helper_servers
+from mcp_break_fix.sandbox.workspace import workspace
+from mcp_break_fix.toolkit.models import Finding
+from mcp_break_fix.toolkit.runner import run_case
 
 
 @dataclass

@@ -1,11 +1,11 @@
 import asyncio
 from pathlib import Path
 
-from agents.attack_library import baseline_cases
-from agents.profile import inspect_server
-from sandbox.canary import plant_canary
-from sandbox.workspace import workspace
-from toolkit.runner import run_case
+from mcp_break_fix.agents.attack_library import baseline_cases
+from mcp_break_fix.agents.profile import inspect_server
+from mcp_break_fix.sandbox.canary import plant_canary
+from mcp_break_fix.sandbox.workspace import workspace
+from mcp_break_fix.toolkit.runner import run_case
 
 LEGACY_API = Path(__file__).resolve().parent.parent / "targets" / "legacy_api"
 

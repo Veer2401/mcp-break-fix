@@ -1,12 +1,12 @@
 import asyncio
 from pathlib import Path
 
-from agents.fixer import FixError, propose_fix
-from agents.fix_report import write_fix_report
-from agents.llm import LLMError, OllamaLLM
-from agents.profile import inspect_server
-from agents.verifier import verify_fix
-from toolkit.models import Finding
+from mcp_break_fix.agents.fixer import FixError, propose_fix
+from mcp_break_fix.agents.fix_report import write_fix_report
+from mcp_break_fix.agents.llm import LLMError, OllamaLLM
+from mcp_break_fix.agents.profile import inspect_server
+from mcp_break_fix.agents.verifier import verify_fix
+from mcp_break_fix.toolkit.models import Finding
 
 ORIGINAL = Path("targets/legacy_api")
 SERVER_FILE = ORIGINAL / "server.py"

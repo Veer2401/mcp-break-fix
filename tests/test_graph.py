@@ -1,8 +1,8 @@
 import asyncio
 import os
 
-from agents.graph import node_plan, route_after_approval
-from agents.profile import ParamInfo, ServerProfile, ToolInfo
+from mcp_break_fix.agents.graph import node_plan, route_after_approval
+from mcp_break_fix.agents.profile import ParamInfo, ServerProfile, ToolInfo
 
 
 def test_route_goes_to_attack_when_approved():

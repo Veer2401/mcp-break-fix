@@ -1,9 +1,9 @@
 import time
 from pathlib import Path
 
-from toolkit.attacks import ATTACKS
-from toolkit.models import Finding
-from toolkit.runner import run_case
+from mcp_break_fix.toolkit.attacks import ATTACKS
+from mcp_break_fix.toolkit.models import Finding
+from mcp_break_fix.toolkit.runner import run_case
 
 
 async def run_all_attacks(server_path: Path, max_seconds: float = 180) -> list[Finding]:

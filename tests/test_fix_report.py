@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from agents.fix_report import _recommendation, write_fix_report
-from agents.patch import PatchEdit, ProposedFix
-from agents.verifier import VerificationResult
-from toolkit.models import Finding
+from mcp_break_fix.agents.fix_report import _recommendation, write_fix_report
+from mcp_break_fix.agents.patch import PatchEdit, ProposedFix
+from mcp_break_fix.agents.verifier import VerificationResult
+from mcp_break_fix.toolkit.models import Finding
 
 GOOD_RESULT = VerificationResult(
     target_case_id="x", before_verdict="VULNERABLE", after_verdict="SAFE", fixed=True,

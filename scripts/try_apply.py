@@ -2,13 +2,13 @@ import asyncio
 import sys
 from pathlib import Path
 
-from agents.apply import confirm_and_apply
-from agents.fix_report import _recommendation, write_fix_report
-from agents.fixer import FixError, propose_fix
-from agents.llm import LLMError, OllamaLLM
-from agents.profile import inspect_server
-from agents.select_finding import FindingSelectionError, load_findings, select_finding
-from agents.verifier import verify_fix
+from mcp_break_fix.agents.apply import confirm_and_apply
+from mcp_break_fix.agents.fix_report import _recommendation, write_fix_report
+from mcp_break_fix.agents.fixer import FixError, propose_fix
+from mcp_break_fix.agents.llm import LLMError, OllamaLLM
+from mcp_break_fix.agents.profile import inspect_server
+from mcp_break_fix.agents.select_finding import FindingSelectionError, load_findings, select_finding
+from mcp_break_fix.agents.verifier import verify_fix
 
 REPORTS_DIR = Path("reports")
 

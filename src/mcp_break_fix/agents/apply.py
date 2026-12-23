@@ -2,7 +2,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from agents.patch import PatchError, ProposedFix, apply_patch
+from mcp_break_fix.agents.patch import PatchError, ProposedFix, apply_patch
 
 BACKUPS_DIR = Path(__file__).resolve().parent.parent / "backups"
 

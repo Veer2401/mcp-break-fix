@@ -1,6 +1,6 @@
 import pytest
 
-from agents.patch import PatchEdit, PatchError, ProposedFix, apply_patch
+from mcp_break_fix.agents.patch import PatchEdit, PatchError, ProposedFix, apply_patch
 
 SOURCE = "def run_calc(formula):\n    return str(eval(formula))\n"
 

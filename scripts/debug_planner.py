@@ -3,9 +3,9 @@ import json
 import sys
 from pathlib import Path
 
-from agents.llm import OllamaLLM
-from agents.planner import SYSTEM_PROMPT, build_user_prompt, make_plan_schema
-from agents.profile import inspect_server
+from mcp_break_fix.agents.llm import OllamaLLM
+from mcp_break_fix.agents.planner import SYSTEM_PROMPT, build_user_prompt, make_plan_schema
+from mcp_break_fix.agents.profile import inspect_server
 
 SERVER = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("targets/weak_server/server.py")
 
