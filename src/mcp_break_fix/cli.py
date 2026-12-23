@@ -8,6 +8,7 @@ from mcp_break_fix.agents.fix_report import _recommendation, write_fix_report
 from mcp_break_fix.agents.fixer import FixError, propose_fix
 from mcp_break_fix.agents.graph import build_graph
 from mcp_break_fix.agents.llm import LLMError, OllamaLLM
+from mcp_break_fix.agents.preflight import PreflightError, check_ollama, print_trust_warning
 from mcp_break_fix.agents.profile import inspect_server
 from mcp_break_fix.agents.select_finding import FindingSelectionError, load_findings, select_finding
 from mcp_break_fix.agents.verifier import verify_fix
@@ -80,6 +81,14 @@ def main() -> None:
     if not args.server.exists():
         print(f"No such file: {args.server}")
         sys.exit(1)
+
+    try:
+        check_ollama()
+    except PreflightError as e:
+        print(f"Setup problem:\n  {e}")
+        sys.exit(1)
+
+    print_trust_warning()
 
     if args.command == "scan":
         asyncio.run(_scan(args.server))

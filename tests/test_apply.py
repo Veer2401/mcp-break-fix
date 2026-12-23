@@ -23,7 +23,7 @@ def _make_server(tmp_path: Path) -> Path:
 
 
 def test_apply_writes_the_patched_source(tmp_path, monkeypatch):
-    import agents.apply as apply_module
+    import mcp_break_fix.agents.apply as apply_module
     monkeypatch.setattr(apply_module, "BACKUPS_DIR", tmp_path / "backups")
 
     server_path = _make_server(tmp_path)
@@ -33,7 +33,7 @@ def test_apply_writes_the_patched_source(tmp_path, monkeypatch):
 
 
 def test_apply_makes_a_backup_with_the_original_content(tmp_path, monkeypatch):
-    import agents.apply as apply_module
+    import mcp_break_fix.agents.apply as apply_module
     monkeypatch.setattr(apply_module, "BACKUPS_DIR", tmp_path / "backups")
 
     server_path = _make_server(tmp_path)
@@ -44,7 +44,7 @@ def test_apply_makes_a_backup_with_the_original_content(tmp_path, monkeypatch):
 
 
 def test_apply_refuses_a_patch_that_no_longer_matches(tmp_path, monkeypatch):
-    import agents.apply as apply_module
+    import mcp_break_fix.agents.apply as apply_module
     monkeypatch.setattr(apply_module, "BACKUPS_DIR", tmp_path / "backups")
 
     server_path = _make_server(tmp_path)
@@ -61,7 +61,7 @@ def test_apply_refuses_a_patch_that_no_longer_matches(tmp_path, monkeypatch):
 
 
 def test_backup_filename_includes_the_original_stem(tmp_path, monkeypatch):
-    import agents.apply as apply_module
+    import mcp_break_fix.agents.apply as apply_module
     monkeypatch.setattr(apply_module, "BACKUPS_DIR", tmp_path / "backups")
 
     server_path = _make_server(tmp_path)

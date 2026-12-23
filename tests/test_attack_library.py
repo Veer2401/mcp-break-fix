@@ -24,7 +24,7 @@ def test_unknown_kind_produces_no_cases():
     )
     # "hang" IS a known kind, so this checks the dict directly for a made-up one
     # instead, by calling build_cases with a kind not in PAYLOADS.
-    from agents import attack_library
+    from mcp_break_fix.agents import attack_library
     cases = attack_library.build_cases.__wrapped__(attack) if hasattr(
         attack_library.build_cases, "__wrapped__"
     ) else attack_library.build_cases(attack)
@@ -50,6 +50,7 @@ def test_baseline_covers_every_text_argument_and_kind():
     assert categories == {
         "path_traversal", "code_injection", "resource_exhaustion", "hang", "local_access",
     }
+
 
 def test_canary_path_placeholder_is_present_for_absolute_variant():
     attack = PlannedAttack(
