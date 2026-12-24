@@ -4,7 +4,7 @@ from typing import Protocol
 
 import httpx
 
-DEFAULT_MODEL = "llama3.2:3b"
+DEFAULT_MODEL = "qwen2.5-coder:7b"
 DEFAULT_HOST = "http://127.0.0.1:11434"
 
 

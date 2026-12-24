@@ -1,4 +1,4 @@
-# Centralizes every user-facing message, so the product's "voice" lives in
+# Centralizes every user-facing message.
 # one place instead of scattered print() calls using internal terminology.
 
 def banner(title: str) -> None:

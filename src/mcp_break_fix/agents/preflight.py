@@ -1,3 +1,5 @@
+import os
+import subprocess
 import httpx
 
 from mcp_break_fix.agents.llm import DEFAULT_HOST, DEFAULT_MODEL
@@ -7,17 +9,50 @@ class PreflightError(Exception):
     pass
 
 
+def _get_installed_models(host: str) -> set[str]:
+    response = httpx.get(f"{host}/api/tags", timeout=5.0)
+    if response.status_code != 200:
+        raise PreflightError(f"Ollama at {host} returned HTTP {response.status_code}.")
+    return {m["name"] for m in response.json().get("models", [])}
+
+
+def _model_is_installed(model: str, installed: set[str]) -> bool:
+    # Ollama's /api/tags often reports names with a ":latest" suffix even
+    # when the user pulled the bare name, so check both forms.
+    return model in installed or f"{model}:latest" in installed
+
+
+def _offer_to_pull(model: str) -> None:
+    # First-run experience: instead of just telling the user to go run a
+    # command themselves, offer to do it for them, with explicit consent
+    # since this is a multi-GB download.
+    print(f"\nThis is your first time running mcp-break-fix. It needs the model '{model}'.")
+    answer = input("Download it now (several GB, one-time)? [y/N] ").strip().lower()
+    if answer != "y":
+        raise PreflightError(f"Model '{model}' isn't installed. Run: ollama pull {model}")
+
+    print(f"Downloading {model}... (this can take a few minutes)")
+    try:
+        result = subprocess.run(["ollama", "pull", model])
+    except FileNotFoundError:
+        raise PreflightError(
+            "The 'ollama' command isn't on your PATH, so it can't be pulled automatically.\n"
+            f"  -> Run manually: ollama pull {model}"
+        )
+    if result.returncode != 0:
+        raise PreflightError(f"Failed to pull '{model}'. Try running: ollama pull {model}")
+    print("Model ready.\n")
+
+
 def check_ollama(host: str | None = None, model: str | None = None) -> None:
-    # Raises a clear, actionable PreflightError if Ollama isn't reachable or
-    # the requested model isn't pulled. Called once, before any real work
-    # starts, so the first thing a new user sees on a broken setup is a
-    # direct instruction, not a buried connection-error traceback.
-    import os
+    # Raises a clear, actionable PreflightError if Ollama isn't reachable.
+    # If Ollama IS reachable but the model isn't pulled yet, offers to pull
+    # it automatically rather than just erroring out.
     host = (host or os.environ.get("OLLAMA_HOST", DEFAULT_HOST)).rstrip("/")
     model = model or os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL)
 
     try:
-        response = httpx.get(f"{host}/api/tags", timeout=5.0)
+        installed = _get_installed_models(host)
     except httpx.ConnectError:
         raise PreflightError(
             "Can't reach Ollama.\n"
@@ -27,19 +62,12 @@ def check_ollama(host: str | None = None, model: str | None = None) -> None:
     except httpx.TimeoutException:
         raise PreflightError(f"Ollama at {host} didn't respond in time. Is it still starting up?")
 
-    if response.status_code != 200:
-        raise PreflightError(f"Ollama at {host} returned HTTP {response.status_code}.")
-
-    installed = {m["name"] for m in response.json().get("models", [])}
-    # Ollama's /api/tags often reports names with a ":latest" suffix even
-    # when the user pulled the bare name, so check both forms before
-    # concluding the model truly isn't installed.
-    if model not in installed and f"{model}:latest" not in installed:
-        raise PreflightError(
-            f"Model '{model}' isn't installed.\n"
-            f"  -> Run: ollama pull {model}\n"
-            f"  -> Installed models: {', '.join(sorted(installed)) or '(none)'}"
-        )
+    if not _model_is_installed(model, installed):
+        _offer_to_pull(model)
+        # Re-check after pulling, in case something went wrong silently.
+        installed = _get_installed_models(host)
+        if not _model_is_installed(model, installed):
+            raise PreflightError(f"'{model}' still isn't showing as installed after pulling it.")
 
 
 TRUST_WARNING = (

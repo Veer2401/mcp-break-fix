@@ -40,11 +40,15 @@ def make_transport(server_path: Path) -> StdioTransport:
         args=[str(LAUNCHER), str(server_path)],     # launcher first, then the server file
         cwd=str(server_path.parent),                # run inside the server's own folder
         keep_alive=False,                           # fresh subprocess per attack
-        # env is left out on purpose: FastMCP passes only a small allowlist of
-        # variables, so keys from your shell never reach the server.
-        # tests/test_isolation.py checks this instead of trusting it.
+        # Minimal env on purpose: tests/test_isolation.py confirms our shell's
+        # variables don't leak into the server. These two are the only ones we
+        # add, and they're cosmetic only -- they suppress FastMCP's own banner
+        # and update-check notice so our product's output stays clean.
+        env={
+            "FASTMCP_SHOW_SERVER_BANNER": "false",
+            "FASTMCP_CHECK_FOR_UPDATES": "off",
+        },
     )
-
 
 async def call_tool_with_timeout(server_path: Path, tool: str, args: dict, timeout: float) -> Outcome:
     # Start a fresh server, call one tool, and describe what happened.
