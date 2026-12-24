@@ -12,6 +12,14 @@ that can be compared before and after a remediation. The project is designed to
 make security failures observable, testable, and explainable rather than relying
 on a server returning an error.
 
+As of this phase, the harness is no longer just an attack suite — it's a full
+agent that can be pointed at **any** MCP server: it inspects the server, uses a
+local AI model to plan attacks, runs them in a disposable sandbox, and — for any
+confirmed issue — proposes a patch, re-runs the real attacks against the patched
+copy to prove the fix actually works, and only writes to the real file with
+explicit human approval. No cloud API key required; it runs entirely on your own
+machine using a local LLM via [Ollama](https://ollama.com).
+
 ## Features
 
 - **Tests the real boundary:** attacks are sent through MCP over stdio, not by
@@ -19,11 +27,18 @@ on a server returning an error.
 - **Evidence-based verdicts:** judges inspect returned content, errors, and
   elapsed time; a successful tool call can still be a vulnerability.
 - **Controls protect functionality:** normal-use cases run alongside attacks so
-  “block everything” is not treated as a successful fix.
+  "block everything" is not treated as a successful fix.
 - **Reproducible isolation:** each case launches a fresh server subprocess,
   reducing state leakage between checks.
 - **Machine- and human-readable output:** every run writes stable JSON plus a
   Markdown report for review.
+- **Generalizes to unseen servers:** the agent reads a server's real tool list
+  and schemas rather than relying on hardcoded knowledge of one target — proven
+  against a second, independently-structured test server with different tool
+  and argument names entirely.
+- **Verified remediation:** a proposed fix is applied only to a disposable
+  copy and is only considered successful if re-running the real attacks shows
+  the issue is actually gone, with zero regressions and normal behavior intact.
 - **Security lessons are documented:** the learning log explains why each
   vulnerability exists and what a narrow remediation should enforce.
 
@@ -46,6 +61,44 @@ evidence and [`NOTES.md`](NOTES.md) for the investigation narrative.
 > The vulnerable server is intentional. Do not expose it to an untrusted
 > network or use it with real secrets.
 
+### See it in action
+
+```
+$ mcp-break-fix scan legacy_api/server.py
+
+  Found 3 tool(s) to test:
+    • get_document(doc_id)
+    • run_calc(formula)
+    • ping_host(address)
+
+  Results
+  ⚠ path traversal — get_document: VULNERABLE
+  ⚠ code injection — run_calc: VULNERABLE
+  ⚠ resource exhaustion — run_calc: VULNERABLE
+  ✓ 14 other checks passed
+
+  4 issue(s) found, 14 check(s) passed
+  ✓ Your original file was not modified
+```
+
+```
+$ mcp-break-fix fix legacy_api/server.py
+
+  Fix proposed: replace eval() with a restricted expression evaluator
+  Verifying the fix works...
+
+  Issue present before fix:  VULNERABLE
+  Issue present after fix:   SAFE
+  Fix confirmed working:     True
+  Normal behavior preserved: True
+
+  RECOMMEND: fixes the target vulnerability, no regressions, normal use intact.
+  Apply this patch to the real file? [y/N]
+```
+
+See full example output: [scan report](reports/examples/scan-report-example.md) ·
+[fix report](reports/examples/fix-report-example.md)
+
 ## Architecture
 
 <p align="center">
@@ -64,6 +117,18 @@ evidence and [`NOTES.md`](NOTES.md) for the investigation narrative.
    future automation and a Markdown report for people.
 5. [`tests/test_behaviour.py`](tests/test_behaviour.py) captures expected
    normal behavior so security fixes do not silently break the MCP contract.
+6. [`agents/planner.py`](agents/planner.py) asks a local LLM which attacks to
+   try on a *new* server, but every proposal is validated against the server's
+   real tool list before anything runs — the model proposes, fixed code decides.
+7. [`agents/fixer.py`](agents/fixer.py) and [`agents/verifier.py`](agents/verifier.py)
+   propose a patch as small, exact-match edits and re-run the full attack and
+   behavior suites against a patched copy before any fix is trusted.
+
+The core design rule throughout: **the AI model proposes, fixed code decides.**
+Every AI-generated attack plan and every AI-generated patch is checked against
+the real server before anything runs. A patch is only accepted if re-running
+the real attacks shows it genuinely closed the hole — never because the model
+said so.
 
 ## Repository phases
 
@@ -75,12 +140,42 @@ This phased progression is intentional: it separates detection from
 remediation and creates a measurable baseline before autonomous changes are
 introduced.
 
+## How it stays safe
+
+- **Human approval before every attack run and every file write.** Nothing
+  happens without explicit confirmation.
+- **Disposable sandbox.** Every scan and every patch attempt runs against a
+  throwaway copy of the target server, never the original file directly.
+- **Proof, not trust.** After every scan, the harness cryptographically
+  confirms the original file was never modified. After every fix, it re-runs
+  the real attacks against the patched copy — it never accepts the model's
+  explanation of what it changed at face value.
+- **Automatic backups.** Before any patch is written to the real file, a
+  timestamped backup is made in `backups/`.
+
+## Honest limitations
+
+- **Python MCP servers only**, currently. The harness launches the target as
+  a Python subprocess and reads its source directly. TypeScript/Node support
+  is a planned extension, not yet built.
+- **The sandbox is not a security boundary against genuinely hostile code.**
+  It protects the original file from accidental modification and limits
+  CPU/file-size use — but a server with deliberately malicious intent, run on
+  your machine, can still read other files, make network calls, or use other
+  local resources, since it runs with your own user permissions. **Only scan
+  servers you wrote or trust completely.**
+- **Requires a local LLM (Ollama).** Larger/better models will find more
+  issues; a small local model may miss subtler bugs a frontier cloud model
+  would catch. This is a deliberate tradeoff for zero API cost and fully
+  local operation.
+
 ## Quick start
 
 ### Requirements
 
-- Python 3.10+
-- A virtual environment is recommended
+- Python 3.11+
+- [Ollama](https://ollama.com), running locally
+- About 5GB free disk space for the default model (`qwen2.5-coder:7b`)
 
 ### Install
 
@@ -89,10 +184,34 @@ git clone https://github.com/Veer2401/mcp-break-fix.git
 cd mcp-break-fix
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+pip install -e .
 ```
 
-### Run the current attack suite
+The first time you run it, it checks for Ollama and the required model, and
+offers to download the model for you if it's missing (a one-time,
+multi-GB download).
+
+### Scan a server
+
+```bash
+mcp-break-fix scan targets/legacy_api/server.py
+```
+
+This inspects the server, proposes an attack plan, pauses for approval, runs
+the checks in a disposable sandbox, and writes `reports/report.json` and
+`reports/report.md`.
+
+### Fix what it finds
+
+```bash
+mcp-break-fix fix targets/legacy_api/server.py
+```
+
+This reads the most recent scan, proposes a patch for the first confirmed
+issue, verifies the fix in the sandbox, and asks for explicit approval before
+writing to the real file. A backup is always made first.
+
+### Run the lower-level attack suite directly (development / Phase 2-era usage)
 
 ```bash
 python scripts/run_toolkit.py
@@ -142,21 +261,43 @@ python scripts/manual_client.py
 - AST-based validation of calculator expressions before evaluation
 - Data-driven security cases and custom evidence judges
 - Regression tests for tool names, normal behavior, errors, and timing
-- Stable report generation for later agent-driven comparison
+- Stable report generation for agent-driven before/after comparison
+- A stateful agent graph (LangGraph) with a human-in-the-loop approval gate
+- A local-LLM planning layer whose output is always validated against the
+  real server before use, never trusted directly
+- A patch format (exact-match old/new text edits) that can be mechanically
+  verified before being applied, with a syntax check before anything runs
+- A verified fix loop: propose patch → apply to disposable copy → re-run real
+  attacks and behavior tests → compare before/after → human approval → apply
+  to the real file with an automatic backup
 
 ## Roadmap
 
-The next meaningful milestone is a safe before/after loop:
+Completed since the original harness:
 
-1. Add a fixed copy of the target without changing its public tool contract.
-2. Run the same attack and behavioral suites against both versions.
-3. Compare findings and reject fixes that break normal-use controls.
-4. Add human approval before any automated patch or pull request.
-5. Present the evidence in a small report page and reproducible demo.
+1. ✅ A disposable, resource-limited sandbox with cryptographic proof the
+   original file is never modified.
+2. ✅ An agent that inspects any MCP server and plans attacks with a local
+   LLM, falling back to a full baseline check if the model is unavailable.
+3. ✅ Generalization proven against a second, independently-structured server.
+4. ✅ A fixer and verifier that propose, apply, and re-verify patches before
+   any change reaches the real file, with human approval at every step.
+5. ✅ Packaged as an installable CLI (`pip install -e .`, `mcp-break-fix scan/fix`).
+
+Still ahead:
+
+1. Publish to PyPI for a true `pip install mcp-break-fix` from anywhere.
+2. Extend beyond Python MCP servers.
+3. A hosted demo / small report page for sharing results without a local setup.
 
 ## Project status and contribution
 
-The current target contains intentional flaws, and the autonomous fixer,
-verification comparison, and web demo remain future phases. Contributions that
-add focused controls, improve reproducibility, or preserve the evidence-first
-workflow are welcome.
+The intentionally vulnerable targets remain for demonstration and regression
+testing. The core detect → fix → verify loop is built and working end to end;
+remaining work is primarily packaging, documentation polish, and extending
+language support. Contributions that add focused attack cases, improve
+reproducibility, or preserve the evidence-first workflow are welcome.
+
+## License
+
+MIT — see [LICENSE](LICENSE)
