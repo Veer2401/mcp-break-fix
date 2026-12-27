@@ -184,13 +184,60 @@ introduced.
 
 ## Quick start
 
-### Requirements
+### 1. Install Ollama (one-time setup)
+
+This tool runs its AI planning entirely on your own machine using
+[Ollama](https://ollama.com) — no cloud API key, no account, no per-scan cost.
+
+Download and install Ollama from **[ollama.com](https://ollama.com)**, then
+open it once. It runs quietly in the background after that (a menu bar icon
+on Mac, a system tray icon on Windows) — you do not need to keep a terminal
+window open for it.
+
+`mcp-break-fix` cannot install Ollama for you (it's a separate application,
+not a Python package), so this one step has to be done manually before your
+first scan.
+
+### 2. Install mcp-break-fix
+
+```bash
+pip install mcp-break-fix
+```
+
+### 3. Scan a server
+
+```bash
+mcp-break-fix scan path/to/your/server.py
+```
+
+The first time you run it, it checks that Ollama is reachable and that the
+required model is downloaded — if the model is missing, it offers to download
+it for you automatically (a one-time, multi-GB download, requires your
+confirmation).
+
+This inspects the server, proposes an attack plan, pauses for your approval,
+runs the checks in a disposable sandbox, and writes `reports/report.json` and
+`reports/report.md`.
+
+### 4. Fix what it finds
+
+```bash
+mcp-break-fix fix path/to/your/server.py
+```
+
+This reads the most recent scan, proposes a patch for the first confirmed
+issue, verifies the fix in the sandbox, and asks for explicit approval before
+writing to the real file. A backup is always made first.
+
+### Requirements summary
 
 - Python 3.11+
-- [Ollama](https://ollama.com), running locally
+- [Ollama](https://ollama.com), installed and running (see step 1 above)
 - About 5GB free disk space for the default model (`qwen2.5-coder:7b`)
 
-### Install
+### Developing / running from source instead
+
+If you want to modify the code rather than just use the published package:
 
 ```bash
 git clone https://github.com/Veer2401/mcp-break-fix.git
@@ -199,30 +246,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 ```
-
-The first time you run it, it checks for Ollama and the required model, and
-offers to download the model for you if it's missing (a one-time,
-multi-GB download).
-
-### Scan a server
-
-```bash
-mcp-break-fix scan targets/legacy_api/server.py
-```
-
-This inspects the server, proposes an attack plan, pauses for approval, runs
-the checks in a disposable sandbox, and writes `reports/report.json` and
-`reports/report.md`.
-
-### Fix what it finds
-
-```bash
-mcp-break-fix fix targets/legacy_api/server.py
-```
-
-This reads the most recent scan, proposes a patch for the first confirmed
-issue, verifies the fix in the sandbox, and asks for explicit approval before
-writing to the real file. A backup is always made first.
 
 ### Run the lower-level attack suite directly (development / Phase 2-era usage)
 
@@ -295,21 +318,21 @@ Completed since the original harness:
 3. ✅ Generalization proven against a second, independently-structured server.
 4. ✅ A fixer and verifier that propose, apply, and re-verify patches before
    any change reaches the real file, with human approval at every step.
-5. ✅ Packaged as an installable CLI (`pip install -e .`, `mcp-break-fix scan/fix`).
+5. ✅ Packaged as an installable CLI (`pip install mcp-break-fix`,
+   `mcp-break-fix scan/fix`).
 
 Still ahead:
 
-1. Publish to PyPI for a true `pip install mcp-break-fix` from anywhere.
-2. Extend beyond Python MCP servers.
-3. A hosted demo / small report page for sharing results without a local setup.
+1. Extend beyond Python MCP servers.
+2. A hosted demo / small report page for sharing results without a local setup.
 
 ## Project status and contribution
 
 The intentionally vulnerable targets remain for demonstration and regression
 testing. The core detect → fix → verify loop is built and working end to end;
-remaining work is primarily packaging, documentation polish, and extending
-language support. Contributions that add focused attack cases, improve
-reproducibility, or preserve the evidence-first workflow are welcome.
+remaining work is primarily documentation polish and extending language
+support. Contributions that add focused attack cases, improve reproducibility,
+or preserve the evidence-first workflow are welcome.
 
 ## License
 
