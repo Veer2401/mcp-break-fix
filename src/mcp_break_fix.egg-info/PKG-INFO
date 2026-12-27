@@ -1,7 +1,10 @@
 Metadata-Version: 2.4
 Name: mcp-break-fix
-Version: 0.1.0
+Version: 0.1.1
 Summary: Attacks an MCP server in a sandbox, proposes a fix, and re-verifies it before touching the real file.
+Project-URL: Homepage, https://github.com/Veer2401/mcp-break-fix
+Project-URL: Repository, https://github.com/Veer2401/mcp-break-fix
+Project-URL: Bug Tracker, https://github.com/Veer2401/mcp-break-fix/issues
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
 License-File: LICENSE
@@ -12,6 +15,8 @@ Requires-Dist: langgraph
 Dynamic: license-file
 
 # MCP Break-Fix
+
+[![PyPI version](https://img.shields.io/pypi/v/mcp-break-fix.svg)](https://pypi.org/project/mcp-break-fix/)
 
 <p align="center">
   <img src="assets/mcp-break-fix-hero.svg" alt="Animated 3D-style MCP security testing visualization" width="100%">
