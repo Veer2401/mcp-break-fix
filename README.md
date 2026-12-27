@@ -1,5 +1,7 @@
 # MCP Break-Fix
 
+[![PyPI version](https://img.shields.io/pypi/v/mcp-break-fix.svg)](https://pypi.org/project/mcp-break-fix/)
+
 <p align="center">
   <img src="assets/mcp-break-fix-hero.svg" alt="Animated 3D-style MCP security testing visualization" width="100%">
 </p>
