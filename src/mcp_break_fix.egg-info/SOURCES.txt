@@ -1,6 +1,8 @@
+LICENSE
 README.md
 pyproject.toml
 src/mcp_break_fix/cli.py
+src/mcp_break_fix/ui.py
 src/mcp_break_fix.egg-info/PKG-INFO
 src/mcp_break_fix.egg-info/SOURCES.txt
 src/mcp_break_fix.egg-info/dependency_links.txt
@@ -19,10 +21,12 @@ src/mcp_break_fix/agents/llm.py
 src/mcp_break_fix/agents/patch.py
 src/mcp_break_fix/agents/plan.py
 src/mcp_break_fix/agents/planner.py
+src/mcp_break_fix/agents/preflight.py
 src/mcp_break_fix/agents/profile.py
 src/mcp_break_fix/agents/select_finding.py
 src/mcp_break_fix/agents/state.py
 src/mcp_break_fix/agents/verifier.py
+src/mcp_break_fix/backups/server_20261223-155108.py
 src/mcp_break_fix/sandbox/__init__.py
 src/mcp_break_fix/sandbox/canary.py
 src/mcp_break_fix/sandbox/helpers.py
@@ -45,6 +49,7 @@ tests/test_legacy_api_target.py
 tests/test_patch.py
 tests/test_plan_validation.py
 tests/test_planner.py
+tests/test_preflight.py
 tests/test_select_finding.py
 tests/test_verifier.py
 tests/test_workspace.py
