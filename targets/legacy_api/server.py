@@ -22,7 +22,7 @@ def get_document(doc_id: str) -> str:
     # FLAW: doc_id is joined straight onto DOCS_DIR, with no check on where
     # the result lands. Same shape of bug as weak_server's read_note, under
     # a completely different tool and argument name.
-    return (DOCS_DIR / doc_id).read_text()
+    return (DOCS_DIR / doc_id).read_text(encoding='utf-8')
 
 
 @mcp.tool

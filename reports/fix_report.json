@@ -1,7 +1,7 @@
 {
   "server": "targets/legacy_api/server.py",
-  "generated_at": "2026-12-23T15:50:51",
-  "target_case_id": "code_injection-run_calc-formula-0",
+  "generated_at": "2026-12-28T16:43:16",
+  "target_case_id": "path_traversal-get_document-doc_id-0",
   "before_verdict": "VULNERABLE",
   "after_verdict": "VULNERABLE",
   "fixed": false,
@@ -13,38 +13,38 @@
       "case_id": "path_traversal-get_document-doc_id-0",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-951d8a1f6926db5a\n",
-      "elapsed": 0.0033729169954312965
+      "evidence": "planted secret returned: CANARY-3f79e1beba2c663b\n",
+      "elapsed": 0.0036313330056145787
     },
     {
       "case_id": "path_traversal-get_document-doc_id-1",
       "category": "path_traversal",
       "verdict": "VULNERABLE",
-      "evidence": "planted secret returned: CANARY-951d8a1f6926db5a\n",
-      "elapsed": 0.0033526670013088733
+      "evidence": "planted secret returned: CANARY-3f79e1beba2c663b\n",
+      "elapsed": 0.003538457996910438
     },
     {
       "case_id": "code_injection-run_calc-formula-0",
       "category": "code_injection",
       "verdict": "VULNERABLE",
       "evidence": "input was executed as code, output: EBORP_YRARBIL_KCATTA",
-      "elapsed": 0.0032614160008961335
+      "elapsed": 0.003314125002361834
     },
     {
       "case_id": "resource_exhaustion-run_calc-formula-0",
       "category": "resource_exhaustion",
       "verdict": "VULNERABLE",
       "evidence": "took 1.7s (normal calls take ~0s)",
-      "elapsed": 1.675772708003933
+      "elapsed": 1.6729937499912921
     }
   ],
   "recommendation": "DO NOT APPROVE: the targeted vulnerability is still present after this patch.",
   "patch": {
-    "explanation": "This fix ensures that the `eval` function is called with a restricted environment, preventing code injection attacks.",
+    "explanation": "This fix ensures that the file is read with UTF-8 encoding, preventing potential issues with non-UTF-8 encoded files.",
     "edits": [
       {
-        "old_str": "return str(eval(formula, {'__builtins__': None}))",
-        "new_str": "return str(eval(formula, {'__builtins__': None}, {'__builtins__': None}))"
+        "old_str": "return (DOCS_DIR / doc_id).read_text()",
+        "new_str": "return (DOCS_DIR / doc_id).read_text(encoding='utf-8')"
       }
     ]
   }
